@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Treasure Hunt - Grassland</title>
+    <link rel="stylesheet" href="/src/css/main.css" />
+</head>
+
+<body>
+
+    <div id="app">
+        <!-- Scene injected by JS -->
+    </div>
+    <script>
+        const STORAGE_KEY = "grass_current_scene";
+
+        const scenes = [
+            {
+                id: 0,
+                title: "Grass Land",
+                text: "OOf!! you took 5000 steps here, So feel tired.",
+                images: [
+                    "/Treasure Journey/Files You Don't Need to See/assets/ui/Grassland.png"
+                ],
+                animation: "fade-zoom"
+            }
+
+        ];
+
+
+        const app = document.getElementById("app");
+        let currentScene = Number(localStorage.getItem(STORAGE_KEY)) || 0;
+        function renderImages(images = []) {
+            if (!images.length) return "";
+
+            return `
+    <div class="image-stack">
+      ${images.map(src => `<img src="${src}" />`).join("")}
+    </div>
+  `;
+        }
+
+        function renderScene() {
+            const scene = scenes[currentScene];
+
+            app.innerHTML = `
+    <div class="scene ${scene.animation}">
+      <div class="scroll">
+        <div class="scroll-content">
+          <h1>${scene.title}</h1>
+          <p>${scene.text}</p>
+           ${renderImages(scene.images)}
+
+          <div class="controls">
+            <button ${currentScene === 0 ? "disabled" : ""} onclick="prevScene()">Back</button>
+            <button ${currentScene === scenes.length - 1 ? "disabled" : ""} onclick="nextScene()">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+            const scrollEl = document.querySelector(".scroll");
+            if (scrollEl) scrollEl.scrollTop = 0;
+            window.scrollTo(0, 0);
+
+            if (currentScene < 0 || currentScene >= scenes.length) {
+                currentScene = 0;
+                localStorage.setItem(STORAGE_KEY, currentScene);
+            }
+
+
+        }
+
+        function nextScene() {
+            if (currentScene < scenes.length - 1) {
+                currentScene++;
+                localStorage.setItem(STORAGE_KEY, currentScene);
+                renderScene();
+            }
+        }
+
+        function prevScene() {
+            if (currentScene > 0) {
+                currentScene--;
+                localStorage.setItem(STORAGE_KEY, currentScene);
+                renderScene();
+            }
+        }
+
+
+        renderScene();
+
+    </script>
+</body>
+
+</html>
