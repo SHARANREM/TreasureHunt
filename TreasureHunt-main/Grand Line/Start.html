@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Hunt | The Grand Line</title>
+    <!-- Pirate Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Pirata+One&family=Trade+Winds&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. RESET & THEME SETUP --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a120b; /* Dark Wood Color */
+            background-image: 
+                radial-gradient(circle at 50% 50%, #2c1e12 0%, #0f0a06 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Changed to Roboto for readability + Pirata for certain elements */
+            font-family: 'Roboto', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+            color: #3e2723;
+        }
+
+        /* --- 2. CANVAS PARTICLES (Gold Dust) --- */
+        #dust-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Behind the scroll but above bg */
+            pointer-events: none;
+        }
+
+        /* --- 3. THE SCROLL CONTAINER --- */
+        .scroll-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 800px;
+            margin: 50px 0;
+            perspective: 1000px;
+            animation: floatPaper 6s ease-in-out infinite;
+        }
+
+        .parchment {
+            background-color: #f4e4bc;
+            /* Creating a paper texture using gradients */
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
+                radial-gradient(#e6d5a7 15%, transparent 16%),
+                linear-gradient(to right, rgba(0,0,0,0.1), transparent 5%, transparent 95%, rgba(0,0,0,0.1));
+            background-size: 100% 30px, 4px 4px, 100% 100%;
+            
+            padding: 60px 50px;
+            box-shadow: 
+                0 0 30px rgba(0,0,0,0.8), /* Deep shadow */
+                inset 0 0 60px rgba(62, 39, 35, 0.3), /* Inner darkening (aged look) */
+                inset 0 0 20px rgba(62, 39, 35, 0.5); /* Burnt edges */
+            
+            border-radius: 5px;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        /* Jagged edges effect using pseudo-elements */
+        .parchment::before, .parchment::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background-image: linear-gradient(135deg, #1a120b 25%, transparent 25%), 
+                              linear-gradient(225deg, #1a120b 25%, transparent 25%);
+            background-size: 20px 20px;
+        }
+        
+        /* Top Ragged Edge */
+        .parchment::before {
+            top: -10px;
+            transform: rotate(180deg);
+        }
+        /* Bottom Ragged Edge */
+        .parchment::after {
+            bottom: -10px;
+        }
+
+        /* --- 4. WAX SEAL --- */
+        .wax-seal {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at 30% 30%, #ff4d4d, #8b0000);
+            border-radius: 50%;
+            box-shadow: 2px 5px 10px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #3e0000;
+            font-family: 'Pirata One', cursive;
+            font-size: 2.5rem;
+            border: 4px dashed rgba(60, 0, 0, 0.3);
+            transform: rotate(15deg);
+            z-index: 10;
+        }
+
+        /* --- 5. TYPOGRAPHY --- */
+        h1 {
+            font-family: 'Pirata One', cursive; /* Keep Pirate Font for the Title */
+            color: #7f0000; /* Blood Red */
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+            border-bottom: 3px double #3e2723;
+            padding-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: normal; /* Take off the bold for easier reading */
+        }
+
+        b, strong {
+            color: #8b0000;
+            font-family: 'Trade Winds', cursive; /* Rough bold font */
+            font-weight: bold; /* Make them bold */
+        }
+
+        .highlight {
+            background: rgba(255, 215, 0, 0.2); /* Gold highlighter */
+            padding: 0 5px;
+            border-radius: 4px;
+        }
+
+        .x-mark {
+            color: #d32f2f;
+            font-size: 1.5em;
+            font-family: 'Pirata One', cursive;
+        }
+
+        /* --- 6. FINAL MESSAGE BOX --- */
+        .final-treasure {
+            border: 2px dashed #3e2723;
+            background: rgba(62, 39, 35, 0.05);
+            padding: 20px;
+            margin-top: 30px;
+            text-align: center;
+            transform: rotate(-1deg);
+        }
+
+        .final-treasure h1 {
+            font-size: 2rem;
+            border: none;
+            color: #3e2723;
+        }
+
+        /* --- 7. ANIMATIONS --- */
+        @keyframes floatPaper {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(0.5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* --- 8. RESPONSIVENESS --- */
+        @media (max-width: 768px) {
+            .parchment {
+                padding: 40px 20px;
+            }
+            h1 { font-size: 2rem; }
+            p { font-size: 1rem; }
+            .wax-seal {
+                width: 70px;
+                height: 70px;
+                font-size: 1.5rem;
+                top: -10px;
+                right: -10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas for Floating Gold Dust -->
+    <canvas id="dust-canvas"></canvas>
+
+    <div class="scroll-wrapper">
+        <div class="parchment">
+            <!-- Decorative Wax Seal -->
+            <div class="wax-seal">OP</div>
+
+            <h1>Prologue</h1>
+            <p>
+                <b>Narrator : </b> Ahoy! Welcome to the Grand Line, my friends. As you know, the King of the Pirates, <b>Gol D. Roger</b>, has hidden his treasure, the <span class="highlight">One Piece</span>, at the end of the Grand Line. 
+            </p>
+            <p>
+                As you might have guessed, you are at the start of these treacherous waters. You will be starting your journey from here to the end of the vast sea, claiming the treasure to become the next <b>King of the Pirates</b>.
+            </p>
+            
+            <br>
+            
+            <h1>How to play</h1>
+            <p>The game is played by navigating through the files inside this <b>Grand Line folder</b> and searching for the clues hidden behind.</p>
+            
+            <p>
+                <span class="x-mark">X</span> <b>Note:</b> You can see a <i>Final Treasure</i> before the Grand Line folder; that is the ending point. You have to navigate through the story and you will be seeing <b>Poneglyph Stones</b>.
+            </p>
+            
+            <p>
+                These stones need a lot of brain jobs to decrypt! The clues will be <b>2-digit numbers</b>. You need to collect around 10 different numbers in the exact order of the story.
+            </p>
+            <p>
+                Write them down in the Final Treasure box which was in <b>Gol D. Roger's Ship</b>. Beware! There will be fake clues and wrong options leading to a dead end. Follow the correct story or be stuck here for eternity!
+            </p>
+
+            <div class="final-treasure">
+                <h1>To Be Continued...</h1>
+                <p>Go to the Grand Floor and reach the Lighthouse.</p>
+                <p style="font-size: 1.5rem; color: #8b0000; margin-top:10px;">You will become the King of the Pirates!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * PIRATE GOLD DUST PARTICLE SYSTEM
+         */
+        const canvas = document.getElementById("dust-canvas");
+        const ctx = canvas.getContext("2d");
+
+        let particlesArray;
+
+        // Set canvas to full screen
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let mouse = {
+            x: null,
+            y: null,
+            radius: 150 // Radius around mouse that pushes dust away
+        }
+
+        window.addEventListener('mousemove', function(event) {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+                this.baseX = x;
+                this.baseY = y;
+                this.density = (Math.random() * 30) + 1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                // Create a glow effect for the gold
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "gold";
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.shadowBlur = 0; // Reset shadow so text doesn't blur
+            }
+
+            update() {
+                // Collision Detection - Mouse Interaction
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx*dx + dy*dy);
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                let maxDistance = mouse.radius;
+                let force = (maxDistance - distance) / maxDistance;
+                let directionX = forceDirectionX * force * this.density;
+                let directionY = forceDirectionY * force * this.density;
+
+                if (distance < mouse.radius) {
+                    // Push particles away from mouse (Clearing dust off map)
+                    this.x -= directionX;
+                    this.y -= directionY;
+                } else {
+                    // Return to original floating pattern
+                    if (this.x !== this.baseX) {
+                        let dx = this.x - this.baseX;
+                        this.x -= dx/10;
+                    }
+                    if (this.y !== this.baseY) {
+                        let dy = this.y - this.baseY;
+                        this.y -= dy/10;
+                    }
+                }
+                
+                // Add natural float
+                this.x += this.directionX;
+                this.y += this.directionY;
+
+                // Bounce off edges (keep within screen mostly)
+                if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+
+                this.draw();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            // Calculate number of particles based on screen area
+            let numberOfParticles = (canvas.height * canvas.width) / 10000;
+            
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 0.5;
+                let x = Math.random() * (innerWidth - size * 2) + size * 2;
+                let y = Math.random() * (innerHeight - size * 2) + size * 2;
+                // Very slow float speed
+                let directionX = (Math.random() * 0.4) - 0.2;
+                let directionY = (Math.random() * 0.4) - 0.2;
+                let color = 'rgba(212, 175, 55, 0.8)'; // Metallic Gold
+
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+        }
+
+        window.addEventListener('resize', function() {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+            init();
+        });
+
+        init();
+        animate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Abandoned Port</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+        :root {
+            --bg-dark: #0f1215;
+            --wood-dark: #3e2723;
+            --wood-light: #6d4c41;
+            --text-color: #dcdcdc;
+            --narrator-color: #a8a8a8;
+            --highlight: #e0c097;
+            --leaf-color-1: #d35400;
+            --leaf-color-2: #e67e22;
+            --leaf-color-3: #8e44ad;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 50% 50%, #1a2026 0%, #050505 100%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            color: var(--text-color);
+            font-family: 'Lora', serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            perspective: 1000px;
+        }
+
+        /* --- FOG ANIMATION --- */
+        .fog-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(10, 15, 20, 0.8) 100%);
+        }
+
+        /* --- MAIN STORY CONTAINER --- */
+        .story-wrapper {
+            position: relative;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 40px;
+            background: rgba(10, 10, 10, 0.85);
+            border: 1px solid #333;
+            box-shadow: 0 0 50px rgba(0,0,0,0.9);
+            border-radius: 4px;
+            z-index: 10;
+            backdrop-filter: blur(3px);
+            border-top: 3px solid var(--wood-dark);
+            border-bottom: 3px solid var(--wood-dark);
+        }
+
+        /* --- TEXT STYLING --- */
+        h1 {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            font-weight: 400;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 10px;
+        }
+
+        /* Narrator Text */
+        h1 b {
+            font-family: 'Cinzel', serif;
+            color: var(--highlight);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            margin-right: 10px;
+        }
+
+        /* Character Specifics (CSS targeting text content logic) */
+        /* Note: Since we can't select by text content easily in pure CSS, 
+           we style the default bold tag, but you can enhance this manually */
+        
+        /* General "Narrator" blocks styling */
+        h1:has(b:contains("Narrator")) {
+            font-style: italic;
+            color: var(--narrator-color);
+            border-left: 3px solid var(--narrator-color);
+            padding-left: 15px;
+        }
+
+        /* --- PARTICLE EFFECTS (Leaves & Dust) --- */
+        .particle-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: var(--leaf-color-1);
+            border-radius: 5px 0px 5px 0px;
+            opacity: 0.8;
+            animation: fall linear forwards;
+        }
+
+        .dust {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translate(-10vw, -10vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translate(110vw, 110vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-100px) translateX(20px); opacity: 0; }
+        }
+
+        /* --- CHOICE SECTION --- */
+        .choice-box {
+            margin-top: 50px;
+            padding: 30px;
+            background: rgba(30, 25, 20, 0.6);
+            border: 1px solid var(--wood-light);
+            text-align: center;
+        }
+
+        .choice-box h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--highlight);
+            border: none;
+            text-shadow: 0 0 10px rgba(224, 192, 151, 0.3);
+        }
+
+        button {
+            background: linear-gradient(to bottom, var(--wood-light), var(--wood-dark));
+            border: 1px solid #222;
+            color: #ebdcb2;
+            padding: 15px 25px;
+            margin: 10px;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            cursor: pointer;
+            text-shadow: 1px 1px 0 #000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.7);
+            filter: brightness(1.1);
+        }
+
+        a { text-decoration: none; }
+
+        .note {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 20px;
+            display: block;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="fog-container"></div>
+    <div class="particle-container" id="particles"></div>
+
+    <div class="story-wrapper">
+        <!-- I wrapped your dialogue in divs for better structure, but kept content same -->
+        
+        <h1><b>Narrator:</b> Following Kureha’s very dramatic advice (and ignoring the Captain’s 12th complaint about walking), the crew finally reached the port.</h1>
+
+        <h1><b>Narrator:</b> But instead of a lively harbor full of ships and shouting sailors… they found… absolutely nothing.</h1>
+
+        <h1><b>Narrator:</b> Just an empty wooden dock, abandoned huts, broken shops… and the smell of spoiled fish strong enough to knock out a sea king.</h1>
+
+        <h1><b>Captain:</b> Huff…! What is this place? This looks less like a port and more like a ghost’s vacation home.</h1>
+
+        <h1><b>Sanji (Cook):</b> Oi, Captain… We need to restock food soon, or we’ll have to start photosynthesis to survive.</h1>
+
+        <h1><b>Captain (munching meat):</b> Huuuh?! We’re out of food already?! That was fast! Don’t you guys think you’re eating too much?</h1>
+
+        <h1><b>Sanji (with a subtle kick):</b> YOU are the reason we’re out of food, you meat-powered disaster!!</h1>
+
+        <h1><b>Usopp (Sniper/Lookout):</b> Uh… guys… Stop fighting for one second.</h1>
+
+        <h1><b>Usopp:</b> I see someone coming toward us.</h1>
+
+        <h1><b>Narrator:</b> At Usopp’s warning, the Captain and Sanji froze mid-argument, turning their attention to the shore.</h1>
+
+        <h1><b>Narrator:</b> A small figure slowly approached the crew…</h1>
+
+        <h1><b>Toby (a small boy holding a fishing rod):</b> Umm… you guys are pirates, right?</h1>
+
+        <h1><b>Captain:</b> Yeah, kid. But… what are you doing here alone with that tiny fishing rod?</h1>
+
+        <h1><b>Captain:</b> And where is everyone in this port? It feels like they all vanished overnight.</h1>
+
+        <h1><b>Toby:</b> …They did.</h1>
+
+        <h1><b>Toby:</b> A sea monster appeared not long ago. No one could fish anymore… because it was always beneath the water, waiting.</h1>
+
+        <h1><b>Toby:</b> At first, people thought it was just rumors. But then it showed itself.</h1>
+
+        <h1><b>Toby:</b> A huge crab… It started hunting fishermen out of nowhere.</h1>
+
+        <h1><b>Toby:</b> Everyone panicked. They ran toward the center of the island… into the Forest Lands… because that was the only safe place left.</h1>
+
+        <h1><b>Narrator:</b> The port suddenly felt colder.</h1>
+
+        <h1><b>Narrator:</b> After hearing the boy’s story, the Captain asked quietly…</h1>
+
+        <h1><b>Captain:</b> Then… what are you doing here now? Don’t tell me you’re still trying to fish in this sea…</h1>
+
+        <h1><b>Toby:</b> …What else can I do? There’s no work in the forest. Food is hard to find.</h1>
+
+        <h1><b>Toby:</b> Some days… we only eat once.</h1>
+
+        <h1><b>Toby:</b> I just wanted to catch at least one fish today… so my family could eat.</h1>
+
+        <h1><b>Narrator:</b> The boy’s hands tightened around the rod.</h1>
+
+        <h1><b>Narrator:</b> …Well, Captain. You’re the leader here. What will you choose?</h1>
+
+        <div class="choice-box">
+            <h1>⚓ Make a Choice</h1>
+
+            <a href="213245253.html">
+                <button>Help Toby catch a fish</button>
+            </a>
+
+            <a href="1234352342.html">
+                <button>Ignore him and go to the Forest Land</button>
+            </a>
+
+            <h1 class="note"><i>Note:</i> Helping Toby will not give you any reward… only time lost.</h1>
+        </div>
+    </div>
+
+    <script>
+        // Simple script to generate leaves and dust without cluttering HTML
+        const container = document.getElementById('particles');
+        
+        // Create Leaves
+        function createLeaf() {
+            const leaf = document.createElement('div');
+            leaf.classList.add('leaf');
+            
+            // Randomize starting position
+            leaf.style.left = Math.random() * 100 + 'vw';
+            leaf.style.top = -10 + 'px';
+            
+            // Randomize size and color
+            const size = Math.random() * 10 + 10;
+            leaf.style.width = size + 'px';
+            leaf.style.height = size + 'px';
+            
+            const colors = ['#d35400', '#e67e22', '#8b4513', '#5d4037'];
+            leaf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Randomize animation duration
+            const duration = Math.random() * 3 + 4; // 4 to 7 seconds
+            leaf.style.animationDuration = duration + 's';
+            
+            container.appendChild(leaf);
+            
+            // Remove after animation
+            setTimeout(() => {
+                leaf.remove();
+            }, duration * 1000);
+        }
+
+        // Create Dust
+        function createDust() {
+            const dust = document.createElement('div');
+            dust.classList.add('dust');
+            dust.style.left = Math.random() * 100 + 'vw';
+            dust.style.top = Math.random() * 100 + 'vh';
+            
+            const size = Math.random() * 3 + 1;
+            dust.style.width = size + 'px';
+            dust.style.height = size + 'px';
+            
+            const duration = Math.random() * 5 + 5;
+            dust.style.animationDuration = duration + 's';
+            
+            container.appendChild(dust);
+            
+            setTimeout(() => {
+                dust.remove();
+            }, duration * 1000);
+        }
+
+        // Spawn rates
+        setInterval(createLeaf, 600); // New leaf every 600ms
+        setInterval(createDust, 300); // New dust every 300ms
+    </script>
+</body>
+</html>

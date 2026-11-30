@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light House - Treasure Hunt</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #050b14;
+            --glass-bg: rgba(20, 30, 48, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.3);
+            --cyan: #64ffda;
+            --danger: #ff4b4b;
+            --danger-glow: rgba(255, 75, 75, 0.2);
+        }
+
+        body {
+            margin: 0;
+            font-family: "Lato", sans-serif;
+            background-color: var(--bg-deep);
+            background-image: 
+                radial-gradient(circle at 50% 0%, #1a2f4b 0%, var(--bg-deep) 60%);
+            color: #e0e6ed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* The Lighthouse Beam Effect */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 180deg at 50% 50%, transparent 0deg, rgba(255, 255, 255, 0.03) 20deg, transparent 40deg);
+            animation: rotateBeam 10s infinite linear;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            perspective: 1000px;
+        }
+
+        .scene-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.5),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            animation: floatUp 0.8s ease-out;
+        }
+
+        /* Decorative top accent */
+        .scene-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        /* Door Icon */
+        .door-icon {
+            font-size: 3.5rem;
+            text-align: center;
+            margin-bottom: 30px;
+            filter: drop-shadow(0 0 15px var(--gold-glow));
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        /* Dialogue Styles */
+        .dialogue-row {
+            margin-bottom: 25px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .dialogue-row:nth-child(2) { animation-delay: 0.2s; }
+        .dialogue-row:nth-child(3) { animation-delay: 0.4s; }
+        .dialogue-row:nth-child(4) { animation-delay: 0.6s; }
+
+        .character-label {
+            font-family: "Cinzel", serif;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        .text-bubble {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 20px;
+            border-radius: 4px 16px 16px 16px;
+            line-height: 1.6;
+            font-size: 1.05rem;
+            border-left: 3px solid transparent;
+        }
+
+        /* Narrator Specifics */
+        .narrator .character-label { color: var(--cyan); }
+        .narrator .text-bubble { 
+            border-left-color: var(--cyan);
+            color: #b0c4de;
+            font-style: italic;
+        }
+
+        /* You Specifics */
+        .you .character-label { color: var(--gold); }
+        .you .text-bubble { 
+            border-left-color: var(--gold);
+            background: rgba(212, 175, 55, 0.05);
+            color: #fff;
+        }
+
+        /* Riddle Box */
+        .riddle-box {
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(20, 0, 0, 0.4), rgba(40, 0, 0, 0.6));
+            border: 1px solid rgba(255, 75, 75, 0.3);
+            text-align: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 0.5s ease-out forwards;
+            animation-delay: 0.8s;
+            opacity: 0;
+        }
+
+        .riddle-box h2 {
+            font-family: "Cinzel", serif;
+            color: var(--danger);
+            margin: 0 0 10px 0;
+            font-size: 1.3rem;
+            text-shadow: 0 0 10px var(--danger-glow);
+            letter-spacing: 1px;
+        }
+
+        .riddle-box p {
+            color: #ffcccc;
+            font-size: 0.95rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        /* --- New Input Styles --- */
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        input[type="number"] {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-family: "Cinzel", serif;
+            font-size: 1.1rem;
+            width: 150px;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="number"]:focus {
+            box-shadow: 0 0 15px var(--gold-glow);
+            border-color: #fff;
+        }
+
+        /* Remove spinner arrows from number input */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        button.unlock-btn {
+            background: var(--gold);
+            color: #050b14;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-family: "Cinzel", serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button.unlock-btn:hover {
+            background: #fff;
+            box-shadow: 0 0 20px var(--gold);
+            transform: translateY(-2px);
+        }
+
+        .feedback-msg {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            min-height: 1.5em;
+            font-family: "Cinzel", serif;
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+            font-family: "Cinzel", serif;
+            letter-spacing: 1px;
+        }
+
+        /* Keyframes */
+        @keyframes rotateBeam {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 10px var(--gold-glow)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 25px var(--gold)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 10px var(--gold-glow)); }
+        }
+
+        @media (max-width: 600px) {
+            .scene-box { padding: 25px; }
+            .door-icon { font-size: 2.5rem; }
+            h1 { font-size: 1rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="scene-box">
+
+            <div class="door-icon">🏰 🔐</div>
+
+            <!-- Dialogue Block 1 -->
+            <div class="dialogue-row narrator">
+                <span class="character-label">Narrator</span>
+                <div class="text-bubble">
+                    Ho! Ho! You have reached the lighthouse... 
+                    Well that one was a direct clue so it doesn't count! Ha Ha.
+                </div>
+            </div>
+
+            <!-- Dialogue Block 2 -->
+            <div class="dialogue-row you">
+                <span class="character-label">You</span>
+                <div class="text-bubble">
+                    Mm... We have come to the lighthouse but we can't see anything or anyone around here. 
+                    Strange...
+                </div>
+            </div>
+
+            <!-- Dialogue Block 3 -->
+            <div class="dialogue-row narrator">
+                <span class="character-label">Narrator</span>
+                <div class="text-bubble">
+                    While searching inside the lighthouse, the crew suddenly discovered a massive 
+                    combination "Poneglyph Door" hidden behind an old staircase...
+                </div>
+            </div>
+
+            <!-- Dialogue Block 4 -->
+            <div class="dialogue-row you">
+                <span class="character-label">You</span>
+                <div class="text-bubble">
+                    Well then... It's up to me to solve this riddle.
+                </div>
+            </div>
+
+            <div class="riddle-box">
+                <h2>⚠ The Poneglyph Door Challenge ⚠</h2>
+                <p>The ancient lock speaks:</p>
+
+                <p style="text-align: left; padding-left: 10px;">
+                    Start with the number <b>5</b>...<br>
+                    1. Add 20<br>
+                    2. Multiply by 2<br>
+                    3. Subtract 10<br>
+                    4. Add 15<br>
+                    5. Multiply by 3<br>
+                    6. Divide by 5<br>
+                    7. Add 12<br>
+                    8. Subtract 7<br>
+                    9. Multiply by 2<br>
+                    10. Divide by 2<br>
+                    11. Add 8<br>
+                    12. Subtract 6<br>
+                    13. Multiply by 4<br>
+                    14. Divide by 4<br>
+                    15. Finally… add 59<br>
+                </p>
+
+                <!-- Input Section -->
+                <div class="input-group">
+                    <input type="number" id="answerInput" placeholder="00" onkeydown="if(event.key === 'Enter') checkAnswer()">
+                    <button class="unlock-btn" onclick="checkAnswer()">UNLOCK</button>
+                </div>
+                <div id="feedback" class="feedback-msg"></div>
+            </div>
+
+            <footer>
+                🌊 Treasure Hunt Story Mode — Lighthouse Chapter
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- Script to Hash Answer and Redirect -->
+    <script>
+        // SHA-256 Hashing function (Web Crypto API)
+        async function hashString(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            return hashHex;
+        }
+
+        async function checkAnswer() {
+            const inputField = document.getElementById('answerInput');
+            const feedback = document.getElementById('feedback');
+            const userAnswer = inputField.value.trim();
+
+            if (!userAnswer) {
+                feedback.style.color = "var(--danger)";
+                feedback.innerText = "Please enter a number.";
+                return;
+            }
+
+            // This is the SHA-256 hash of the string "99"
+            const correctHash = "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455";
+
+            // Hash the user's input
+            const userHash = await hashString(userAnswer);
+
+            if (userHash === correctHash) {
+                feedback.style.color = "var(--cyan)";
+                feedback.innerText = "Access Granted. Initializing Warp...";
+                inputField.disabled = true;
+                
+                // Redirect after small delay for effect
+                setTimeout(() => {
+                    window.location.href = "566637764488.html";
+                }, 1500);
+            } else {
+                feedback.style.color = "var(--danger)";
+                feedback.innerText = "Access Denied. Incorrect Combination.";
+                
+                // Shake effect logic
+                const box = document.querySelector('.riddle-box');
+                box.style.transform = "translateX(5px)";
+                setTimeout(() => box.style.transform = "translateX(-5px)", 50);
+                setTimeout(() => box.style.transform = "translateX(5px)", 100);
+                setTimeout(() => box.style.transform = "translateX(0)", 150);
+            }
+        }
+    </script>
+
+</body>
+</html>

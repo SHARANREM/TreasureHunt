@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maze Game</title>
+  
+  <!-- Added jQuery and TouchSwipe for the code dependencies -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.touchswipe/1.6.19/jquery.touchSwipe.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+
+    html, body {
+        width: 100vw;
+        height: 100vh;
+        position: fixed;
+        padding: 0;
+        margin: 0;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background-color: #fff;
+        font-family: 'Poppins', sans-serif;
+        overflow: hidden; /* Prevent scrolling */
+    }
+
+    #view {
+        margin-top: 30px;
+    }
+
+    #mazeContainer {
+        top: 15px;
+        opacity: 0;
+        display: inline-block;
+        margin: auto;
+        border-radius: 10px;
+        transition: opacity 1s ease; /* Smooth fade in */
+    }
+    #mazeContainer #mazeCanvas {
+        margin: 0;
+        display: block;
+        border: solid 2px black;
+    }
+    input, select {
+        cursor: pointer;
+        background-color: rgba(0, 0, 0, 0.30);
+        height: 45px;
+        width: 150px;
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        color: white;
+        display: inline-block;
+        font-size: 15px;
+        text-align: center;
+        text-decoration: none;
+        appearance: none;
+    }
+    input:hover, select:hover {
+        background-color: rgba(0, 0, 0, 0.70);
+    }
+    input:active, select:active {
+        background-color: black;
+    }
+    input:focus, select:focus {
+        outline: none;
+    }
+    .custom-select {
+        display: inline-block;
+    }
+    .custom-select select {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-repeat: no-repeat;
+        background-position: 125px center;
+    }
+    #Message-Container {
+        visibility: hidden;
+        color: white;
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background-color: rgba(0, 0, 0, 0.30);
+        z-index: 999;
+    }
+    #Message-Container #message {
+        width: 300px;
+        height: 300px;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        background: rgba(0,0,0,0.8);
+        border-radius: 20px;
+        padding: 20px;
+    }
+    #page {
+        text-align: center;
+        height: 100%;
+        width: 100%;
+        margin: auto;
+    }
+    #page #menu {
+        margin: auto;
+        padding: 10px;
+        height: 65px;
+        box-sizing: border-box;
+    }
+    #page #menu h1 {
+        margin: 0;
+        margin-bottom: 10px;
+        font-weight: 600;
+        font-size: 3.2rem;
+    }
+    #page #view {
+        position: absolute;
+        top: 65px;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: auto;
+    }
+    .border {
+        border: 10px black solid;
+        border-radius: 10px;
+    }
+
+    #instructions {
+        position: absolute;
+        bottom: 10px;
+        width: 100%;
+        text-align: center;
+    }
+    
+    /* Extra small devices (phones, 600px and down) */
+    @media only screen and (max-width: 400px) {
+        input, select {
+            width: 120px;
+        }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="page">
+
+    <div id="Message-Container">
+      <div id="message">
+        <h1>Congratulations!</h1>
+        <p>You are done.</p>
+        <p id="moves"></p>
+        <input id="okBtn" type="button" onclick="toggleVisibility('Message-Container')" value="Retry less steps!" />
+        <input id="okBtn" type="button" onclick="hhuu()" value="Exit with the Key!" />
+      </div>
+    </div>
+
+    <br>
+    <div id="menu">
+      <div class="custom-select">
+        <select id="diffSelect">
+                  <option value="10">Extreme</option>                                      
+              </select>
+      </div>
+      <input id="startMazeBtn" type="button" onclick="makeMaze()" value="Start" />
+    </div>
+
+    <div id="view">
+      <div id="mazeContainer">
+        <canvas id="mazeCanvas" class="border" height="1100" width="1100"></canvas>
+      </div>
+    </div>
+
+    <p id="instructions">Use arrow keys to move the key to the house!</p>
+
+  </div>
+
+  <script>
+    // --- Helper Functions ---
+    function rand(max) {
+      return Math.floor(Math.random() * max);
+    }
+
+   function hhuu() {
+      // Add key-value to localStorage before redirect
+      localStorage.setItem("3245H", "324331333_error");
+      window.alert("It seems a Poneglyph code at the end of the maze note it down : 62")
+
+      // Redirect to next page
+    window.location.href = "7t843756459w.html";
+    }
+
+
+    function shuffle(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function displayVictoryMess(moves) {
+      document.getElementById("moves").innerHTML = "You Moved " + moves + " Steps.";
+      
+      toggleVisibility("Message-Container");
+    }
+
+    function toggleVisibility(id) {
+      if (document.getElementById(id).style.visibility == "visible") {
+        document.getElementById(id).style.visibility = "hidden";
+      } else {
+        document.getElementById(id).style.visibility = "visible";
+      }
+    }
+
+    // --- Maze Logic ---
+    function Maze(Width, Height) {
+      var mazeMap;
+      var width = Width;
+      var height = Height;
+      var startCoord, endCoord;
+      var dirs = ["n", "s", "e", "w"];
+      var modDir = {
+        n: { y: -1, x: 0, o: "s" },
+        s: { y: 1, x: 0, o: "n" },
+        e: { y: 0, x: 1, o: "w" },
+        w: { y: 0, x: -1, o: "e" }
+      };
+
+      this.map = function() { return mazeMap; };
+      this.startCoord = function() { return startCoord; };
+      this.endCoord = function() { return endCoord; };
+
+      function genMap() {
+        mazeMap = new Array(height);
+        for (let y = 0; y < height; y++) {
+          mazeMap[y] = new Array(width);
+          for (let x = 0; x < width; ++x) {
+            mazeMap[y][x] = { n: false, s: false, e: false, w: false, visited: false, priorPos: null };
+          }
+        }
+      }
+
+      function defineMaze() {
+        var isComp = false;
+        var move = false;
+        var cellsVisited = 1;
+        var numLoops = 0;
+        var maxLoops = 0;
+        var pos = { x: 0, y: 0 };
+        var numCells = width * height;
+
+        while (!isComp) {
+          move = false;
+          mazeMap[pos.y][pos.x].visited = true;
+
+          if (numLoops >= maxLoops) {
+            shuffle(dirs);
+            maxLoops = Math.round(rand(height / 8));
+            numLoops = 0;
+          }
+          numLoops++;
+
+          for (let index = 0; index < dirs.length; index++) {
+            var direction = dirs[index];
+            var nx = pos.x + modDir[direction].x;
+            var ny = pos.y + modDir[direction].y;
+
+            if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
+              if (!mazeMap[ny][nx].visited) {
+                mazeMap[pos.y][pos.x][direction] = true;
+                mazeMap[ny][nx][modDir[direction].o] = true;
+                mazeMap[ny][nx].priorPos = pos;
+                pos = { x: nx, y: ny };
+                cellsVisited++;
+                move = true;
+                break;
+              }
+            }
+          }
+
+          if (!move) {
+            pos = mazeMap[pos.y][pos.x].priorPos;
+          }
+          if (numCells == cellsVisited) {
+            isComp = true;
+          }
+        }
+      }
+
+      function defineStartEnd() {
+        switch (rand(4)) {
+          case 0:
+            startCoord = { x: 0, y: 0 }; endCoord = { x: width - 1, y: height - 1 }; break;
+          case 1:
+            startCoord = { x: width - 1, y: 0 }; endCoord = { x: 0, y: height - 1 }; break;
+          case 2:
+            startCoord = { x: width - 1, y: height - 1 }; endCoord = { x: 0, y: 0 }; break;
+          case 3:
+            startCoord = { x: 0, y: height - 1 }; endCoord = { x: width - 1, y: 0 }; break;
+        }
+      }
+
+      genMap();
+      defineStartEnd();
+      defineMaze();
+    }
+
+    // --- Drawing Logic ---
+    function DrawMaze(Maze, ctx, cellsize, endEmoji) {
+      var map = Maze.map();
+      var cellSize = cellsize;
+      
+      this.redrawMaze = function(size) {
+        cellSize = size;
+        ctx.lineWidth = cellSize / 50;
+        drawMap();
+        drawEndMethod();
+      };
+
+      function drawCell(xCord, yCord, cell) {
+        var x = xCord * cellSize;
+        var y = yCord * cellSize;
+
+        ctx.strokeStyle = "black"; 
+        
+        if (cell.n === false) {
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + cellSize, y); ctx.stroke();
+        }
+        if (cell.s === false) {
+          ctx.beginPath(); ctx.moveTo(x, y + cellSize); ctx.lineTo(x + cellSize, y + cellSize); ctx.stroke();
+        }
+        if (cell.e === false) {
+          ctx.beginPath(); ctx.moveTo(x + cellSize, y); ctx.lineTo(x + cellSize, y + cellSize); ctx.stroke();
+        }
+        if (cell.w === false) {
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + cellSize); ctx.stroke();
+        }
+      }
+
+      function drawMap() {
+        for (let y = 0; y < map.length; y++) {
+          for (let x = 0; x < map[y].length; x++) {
+            drawCell(x, y, map[y][x]);
+          }
+        }
+      }
+
+      function drawEndEmoji() {
+        var coord = Maze.endCoord();
+        var fontSize = cellSize * 0.7; 
+        ctx.font = fontSize + "px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+            endEmoji, 
+            coord.x * cellSize + cellSize / 2, 
+            coord.y * cellSize + cellSize / 2 + 2 
+        );
+      }
+
+      function clear() {
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      }
+
+      var drawEndMethod = drawEndEmoji;
+      
+      clear();
+      drawMap();
+      drawEndMethod();
+    }
+
+    // --- Player Logic ---
+    function Player(maze, c, _cellsize, onComplete, playerEmoji) {
+      var ctx = c.getContext("2d");
+      var moves = 0;
+      var player = this;
+      var map = maze.map();
+      var cellCoords = { x: maze.startCoord().x, y: maze.startCoord().y };
+      var cellSize = _cellsize;
+
+      this.redrawPlayer = function(_cellsize) {
+        cellSize = _cellsize;
+        drawEmoji(cellCoords);
+      };
+
+      function drawEmoji(coord) {
+        var fontSize = cellSize * 0.7; 
+        ctx.font = fontSize + "px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+            playerEmoji, 
+            coord.x * cellSize + cellSize / 2, 
+            coord.y * cellSize + cellSize / 2 + 2
+        );
+
+        if (coord.x === maze.endCoord().x && coord.y === maze.endCoord().y) {
+          onComplete(moves);
+          player.unbindKeyDown();
+        }
+      }
+
+      function removeSprite(coord) {
+        var offset = 2; 
+        // Clear a bit smaller than the cell to avoid erasing walls
+        ctx.clearRect(
+          coord.x * cellSize + offset,
+          coord.y * cellSize + offset,
+          cellSize - (offset*2),
+          cellSize - (offset*2)
+        );
+      }
+
+      function check(e) {
+        var cell = map[cellCoords.y][cellCoords.x];
+        var moved = false;
+        
+        switch (e.keyCode) {
+          case 65:
+          case 37: // west
+            if (cell.w == true) {
+              removeSprite(cellCoords);
+              cellCoords = { x: cellCoords.x - 1, y: cellCoords.y };
+              moved = true;
+            }
+            break;
+          case 87:
+          case 38: // north
+            if (cell.n == true) {
+              removeSprite(cellCoords);
+              cellCoords = { x: cellCoords.x, y: cellCoords.y - 1 };
+              moved = true;
+            }
+            break;
+          case 68:
+          case 39: // east
+            if (cell.e == true) {
+              removeSprite(cellCoords);
+              cellCoords = { x: cellCoords.x + 1, y: cellCoords.y };
+              moved = true;
+            }
+            break;
+          case 83:
+          case 40: // south
+            if (cell.s == true) {
+              removeSprite(cellCoords);
+              cellCoords = { x: cellCoords.x, y: cellCoords.y + 1 };
+              moved = true;
+            }
+            break;
+        }
+        
+        if(moved) {
+            moves++;
+            drawEmoji(cellCoords);
+        }
+      }
+
+      this.bindKeyDown = function() {
+        window.addEventListener("keydown", check, false);
+
+        if (typeof $ !== 'undefined') {
+            $("#view").swipe({
+            swipe: function(event, direction) {
+                switch (direction) {
+                case "up": check({ keyCode: 38 }); break;
+                case "down": check({ keyCode: 40 }); break;
+                case "left": check({ keyCode: 37 }); break;
+                case "right": check({ keyCode: 39 }); break;
+                }
+            },
+            threshold: 0
+            });
+        }
+      };
+
+      this.unbindKeyDown = function() {
+        window.removeEventListener("keydown", check, false);
+        if (typeof $ !== 'undefined') {
+            $("#view").swipe("destroy");
+        }
+      };
+
+      drawEmoji(maze.startCoord());
+      this.bindKeyDown();
+    }
+
+    // --- Main Game Setup ---
+    var mazeCanvas = document.getElementById("mazeCanvas");
+    var ctx = mazeCanvas.getContext("2d");
+    var maze, draw, player;
+    var cellSize;
+    var difficulty;
+    
+    // We use strings for emojis instead of Image objects to avoid 404 errors
+    var playerSprite = "🗝️";
+    var finishSprite = "🏠";
+
+    window.onload = function() {
+      // Calculate initial size
+      resizeCanvas();
+      // Start the game
+      makeMaze();
+    };
+
+    window.onresize = function() {
+        resizeCanvas();
+        if (player != null) {
+            draw.redrawMaze(cellSize);
+            player.redrawPlayer(cellSize);
+        }
+    };
+
+    function resizeCanvas() {
+        let viewWidth = window.innerWidth;
+        let viewHeight = window.innerHeight;
+        // Adjust for menu height
+        let menuHeight = 100; 
+
+        // Make it square based on the smaller dimension
+        if (viewHeight - menuHeight < viewWidth) {
+            ctx.canvas.width = viewHeight - menuHeight;
+            ctx.canvas.height = viewHeight - menuHeight;
+        } else {
+            ctx.canvas.width = viewWidth - 50;
+            ctx.canvas.height = viewWidth - 50;
+        }
+        
+        // Recalculate cell size if a game is running
+        var e = document.getElementById("diffSelect");
+        difficulty = e.options[e.selectedIndex].value;
+        cellSize = mazeCanvas.width / difficulty;
+    }
+
+    function makeMaze() {
+      if (player != undefined) {
+        player.unbindKeyDown();
+        player = null;
+      }
+      var e = document.getElementById("diffSelect");
+      difficulty = e.options[e.selectedIndex].value;
+      cellSize = mazeCanvas.width / difficulty;
+      
+      maze = new Maze(difficulty, difficulty);
+      draw = new DrawMaze(maze, ctx, cellSize, finishSprite);
+      player = new Player(maze, mazeCanvas, cellSize, displayVictoryMess, playerSprite);
+      
+      if (document.getElementById("mazeContainer").style.opacity < "100") {
+        document.getElementById("mazeContainer").style.opacity = "100";
+      }
+    }
+  </script>
+</body>
+</html>

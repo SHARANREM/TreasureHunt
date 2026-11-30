@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>After the Battle</title>
+
+  <style>
+    body{
+      margin:0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(to bottom, #071a2b, #0c3d4f);
+      color: white;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .story-box{
+      max-width: 900px;
+      margin: auto;
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    h1{
+      font-size: 2.3rem;
+      margin-bottom: 10px;
+      color: #ffdd57;
+    }
+
+    p{
+      font-size: 1.1rem;
+      line-height: 1.8;
+      text-align: left;
+      margin: 15px 0;
+    }
+
+    .character{
+      font-weight: bold;
+      color: #00f5ff;
+    }
+
+    .sanji{
+      color: #ff9d00;
+      font-weight: bold;
+    }
+
+    .usopp{
+      color: #7fff7f;
+      font-weight: bold;
+    }
+
+    .toby{
+      color: #ff7fff;
+      font-weight: bold;
+    }
+
+    .btn-next{
+      margin-top: 30px;
+      padding: 15px 35px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #ffdd57;
+      color: black;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .btn-next:hover{
+      transform: scale(1.08);
+      background: #fff08a;
+    }
+
+    .fade{
+      opacity: 0;
+      transform: translateY(15px);
+      animation: fadeIn 1.5s forwards;
+    }
+
+    @keyframes fadeIn{
+      to{
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="story-box fade">
+    <h1>🌊 After the Battle...</h1>
+
+    <p>
+      <span class="character">Narrator:</span>
+      The waves slowly calmed down.  
+      The giant crab guardian lay defeated...  
+      and the moon returned to shine over the dark sea.
+    </p>
+
+    <p>
+      <span class="character">Captain:</span>
+      *panting*  
+      "Dinner… is finally secured!"
+    </p>
+
+    <p>
+      <span class="usopp">Usopp:</span>
+      "Of course it is! Because I, the legendary warrior of the seas,
+      scared the crab so badly it surrendered instantly!"
+    </p>
+
+    <p>
+      <span class="sanji">Sanji:</span>
+      "Oh really? Then why were you hiding behind Toby’s fishing bucket?"
+    </p>
+
+    <p>
+      <span class="usopp">Usopp:</span>
+      "T-That was… tactical protection!!"
+    </p>
+
+    <p>
+      <span class="character">Captain:</span>
+      "Sure, sure. Tactical cowardice."
+    </p>
+
+    <p>
+      <span class="toby">Toby:</span>
+      *laughing for the first time in days*  
+      "You guys are… really something else."
+    </p>
+
+    <p>
+      <span class="character">Narrator:</span>
+      With laughter filling the air,  
+      the four of them sailed back toward the island…
+      dragging the giant crab behind them like the greatest prize.
+    </p>
+
+    <p>
+      <span class="toby">Toby:</span>
+      "Everyone!! Everyone!! They're back!!"
+    </p>
+
+    <p>
+      <span class="character">Narrator:</span>
+      Toby ran faster than the wind into the village,
+      shouting the news so loudly that even the sleepy goats woke up.
+    </p>
+
+    <p>
+      The villagers gathered in shock…
+      and then in joy…
+      as they saw the legendary crab guardian defeated.
+    </p>
+
+    <p>
+      <span class="character">Villagers:</span>
+      "A feast!! A feast tonight!!"
+    </p>
+
+    <p>
+      <span class="sanji">Sanji:</span>
+      "Stand back. A chef is about to create history."
+    </p>
+
+    <p>
+      <span class="usopp">Usopp:</span>
+      "And I shall perform the legendary Feast Dance of Victory!"
+    </p>
+
+    <p>
+      <span class="character">Captain:</span>
+      "Please don’t."
+    </p>
+
+    <p>
+      <span class="character">Narrator:</span>
+      The night turned into celebration —
+      music, laughter, dancing, and warm food filled the village.
+      Toby smiled… because for the first time,
+      he wasn’t afraid anymore.
+    </p>
+
+    <p>
+      But adventure never rests…
+    </p>
+
+    <p>
+      <span class="character">Narrator:</span>
+      As morning arrived, the glowing board appeared once again…
+    </p>
+
+    <p>
+      <span class="character">Glowing Board:</span>
+      "Traveler… the sea trial is complete.  
+      Now the path leads into the Forest of Shadows…  
+      where whispers guide the lost…  
+      and only the brave return."
+    </p>
+
+    <p>
+      <span class="character">Captain:</span>
+      "Forest, huh?"
+    </p>
+
+    <p>
+      <span class="sanji">Sanji:</span>
+      "As long as there’s food somewhere, I’m in."
+    </p>
+
+    <p>
+      <span class="usopp">Usopp:</span>
+      "Forests are dangerous!! Perfect for a hero like me!"
+    </p>
+
+    <p>
+      <span class="toby">Toby:</span>
+      "Let’s go… together."
+    </p>
+
+    <button class="btn-next" onclick="goNext()">
+      🌲 Enter the Forest Stage
+    </button>
+  </div>
+
+ <script>
+  // Run check when page loads
+  window.onload = function () {
+
+    const key = "134234";
+    const requiredValue = "3r233_3940";
+
+    if (localStorage.getItem(key) !== requiredValue) {
+
+      window.location.href = "Port.html";
+    }
+  };
+
+  // Your existing next navigation
+  function goNext() {
+    window.location.href = "1234352342.html";
+  }
+</script>
+
+
+</body>
+</html>

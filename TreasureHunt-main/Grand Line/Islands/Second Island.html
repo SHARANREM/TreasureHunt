@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Archery</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --primary: #88ce02;
+            --accent: #f4531c;
+        }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            user-select: none;
+        }
+        #ui {
+            position: absolute;
+            top: 20px;
+            display: flex;
+            gap: 40px;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat label { font-size: 12px; opacity: 0.6; text-transform: uppercase; }
+        .stat div { font-size: 24px; font-weight: bold; }
+
+        svg {
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        #message {
+            position: absolute;
+            font-size: 48px;
+            font-weight: 900;
+            text-transform: uppercase;
+            pointer-events: none;
+            opacity: 0;
+            text-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 30px;
+            opacity: 0.5;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <div class="stat">
+            <label>Score</label>
+            <div id="score">0</div>
+        </div>
+        <div class="stat">
+            <label>Arrows</label>
+            <div id="arrowCount">10</div>
+        </div>
+    </div>
+
+    <div id="message">BULLSEYE!</div>
+
+    <svg id="game" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice">
+        <!-- Ground -->
+        <line x1="0" y1="450" x2="1000" y2="450" stroke="white" stroke-opacity="0.1" stroke-width="2" />
+
+        <!-- Trajectory Preview -->
+        <polyline id="trajectory" fill="none" stroke="white" stroke-width="2" stroke-dasharray="5,5" opacity="0.3" />
+
+        <!-- Target Stand -->
+        <rect x="915" y="250" width="10" height="200" fill="#333" />
+        
+        <!-- Target Rings -->
+        <g id="target" transform="translate(920, 250)">
+            <circle r="50" fill="white" />
+            <circle r="40" fill="#333" />
+            <circle r="30" fill="#00a8ff" />
+            <circle r="20" fill="#f4531c" />
+            <circle r="10" fill="#ffcc00" />
+        </g>
+
+        <!-- The Bow -->
+        <g id="bowWrapper" transform="translate(150, 250)">
+            <path id="bowString" d="M0,-60 L0,0 L0,60" stroke="white" stroke-width="2" fill="none" />
+            <path id="bowBody" d="M0,-60 C30,-30 30,30 0,60" stroke="#88ce02" stroke-width="5" fill="none" />
+            
+            <!-- Active Arrow (Inside Bow) -->
+            <g id="arrowInBow">
+                <line x1="-60" y1="0" x2="5" y2="0" stroke="#888" stroke-width="3" />
+                <polygon points="5,-4 12,0 5,4" fill="#888" />
+                <path d="M-60,-4 L-50,0 L-60,4" fill="#88ce02" />
+            </g>
+        </g>
+
+        <!-- Container for arrows currently in flight or stuck -->
+        <g id="arrowsLayer"></g>
+    </svg>
+
+    <div class="instructions">Click and pull back to aim. Release to fire.</div>
+
+    <script>
+        const svg = document.getElementById('game');
+        const bowWrapper = document.getElementById('bowWrapper');
+        const bowString = document.getElementById('bowString');
+        const arrowInBow = document.getElementById('arrowInBow');
+        const trajectory = document.getElementById('trajectory');
+        const arrowsLayer = document.getElementById('arrowsLayer');
+        const scoreEl = document.getElementById('score');
+        const arrowCountEl = document.getElementById('arrowCount');
+        const msgEl = document.getElementById('message');
+
+        let score = 0;
+        let arrowsLeft = 10;
+        let isDragging = false;
+        let pivot = { x: 150, y: 250 };
+        let mousePos = { x: 0, y: 0 };
+        let pullDist = 0;
+        let angle = 0;
+
+        // Convert mouse to SVG coordinates
+        const pt = svg.createSVGPoint();
+        function getSVGCoords(e) {
+            pt.x = e.clientX || e.touches[0].clientX;
+            pt.y = e.clientY || e.touches[0].clientY;
+            return pt.matrixTransform(svg.getScreenCTM().inverse());
+        }
+
+        // --- Interaction Logic ---
+
+        window.addEventListener('mousedown', (e) => {
+            if (arrowsLeft <= 0) return;
+            isDragging = true;
+            updateAim(e);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (isDragging) updateAim(e);
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (isDragging) fire();
+            isDragging = false;
+        });
+
+        function updateAim(e) {
+            const coords = getSVGCoords(e);
+            
+            // Calculate pull
+            const dx = coords.x - pivot.x;
+            const dy = coords.y - pivot.y;
+            
+            angle = Math.atan2(dy, dx);
+            pullDist = Math.min(Math.sqrt(dx*dx + dy*dy), 100);
+
+            // Rotate Bow to face opposite of pull
+            const bowAngle = angle + Math.PI;
+            gsap.set(bowWrapper, { rotation: bowAngle * (180/Math.PI) });
+
+            // Visual pull on string and arrow
+            const pullX = -pullDist;
+            bowString.setAttribute('d', `M0,-60 L${pullX},0 L0,60`);
+            gsap.set(arrowInBow, { x: pullX });
+
+            // Draw Trajectory Preview
+            drawTrajectory(bowAngle, pullDist);
+        }
+
+        function drawTrajectory(angle, power) {
+            let pts = "";
+            const v0 = power * 0.25; 
+            const vx = Math.cos(angle) * v0;
+            const vy = Math.sin(angle) * v0;
+            const gravity = 0.05;
+
+            for (let i = 0; i < 40; i += 2) {
+                const tx = pivot.x + vx * i * 5;
+                const ty = pivot.y + vy * i * 5 + 0.5 * gravity * Math.pow(i * 5, 2);
+                pts += `${tx},${ty} `;
+                if (ty > 450) break;
+            }
+            trajectory.setAttribute('points', pts);
+            gsap.set(trajectory, { opacity: power / 100 });
+        }
+
+        function fire() {
+            if (pullDist < 10) return; // Too weak
+
+            arrowsLeft--;
+            arrowCountEl.textContent = arrowsLeft;
+
+            // Hide aim assets
+            gsap.to(trajectory, { opacity: 0, duration: 0.2 });
+            gsap.to(bowString, { attr: { d: "M0,-60 L0,0 L0,60" }, duration: 0.1, ease: "elastic.out(1, 0.3)" });
+            gsap.to(arrowInBow, { x: 0, opacity: 0, duration: 0.1 });
+
+            // Create Flying Arrow
+            const arrow = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            arrow.innerHTML = `<line x1="-60" y1="0" x2="5" y2="0" stroke="#888" stroke-width="3" /><polygon points="5,-4 12,0 5,4" fill="#888" />`;
+            arrowsLayer.appendChild(arrow);
+
+            // Physics Launch
+            const bowAngle = angle + Math.PI;
+            const v0 = pullDist * 0.25;
+            let vx = Math.cos(bowAngle) * v0;
+            let vy = Math.sin(bowAngle) * v0;
+            const gravity = 0.15;
+            let posX = pivot.x;
+            let posY = pivot.y;
+
+            const ticker = () => {
+                posX += vx;
+                posY += vy;
+                vy += gravity;
+
+                const currentAngle = Math.atan2(vy, vx) * (180/Math.PI);
+                gsap.set(arrow, { x: posX, y: posY, rotation: currentAngle });
+
+                // Hit Detection
+                if (posX > 910 && posX < 930 && posY > 200 && posY < 300) {
+                    stopArrow(arrow, ticker, true, posY);
+                } else if (posY > 450 || posX > 1000) {
+                    stopArrow(arrow, ticker, false);
+                }
+            };
+
+            gsap.ticker.add(ticker);
+            arrow._ticker = ticker;
+        }
+
+        function stopArrow(arrow, ticker, hit, yPos) {
+            gsap.ticker.remove(ticker);
+            
+            if (hit) {
+                const distFromCenter = Math.abs(yPos - 250);
+                let points = 0;
+                let text = "HIT!";
+                let color = "white";
+
+                if (distFromCenter < 10) { points = 100; text = "BULLSEYE!"; color = "#ffcc00"; }
+                else if (distFromCenter < 20) { points = 50; text = "GREAT!"; color = "#f4531c"; }
+                else if (distFromCenter < 30) { points = 20; text = "NICE!"; color = "#00a8ff"; }
+                else { points = 10; }
+
+                score += points;
+                scoreEl.textContent = score;
+                showFeedback(text, color);
+            } else {
+                showFeedback("MISS", "#555");
+            }
+
+            // Bring back bow arrow after a short delay
+            gsap.delayedCall(0.5, () => {
+                if (arrowsLeft > 0) gsap.to(arrowInBow, { opacity: 1, duration: 0.2 });
+                else if (document.querySelectorAll('#arrowsLayer g').length >= 10) {
+                    showFeedback("GAME OVER", "white");
+                }
+            });
+        }
+
+        function showFeedback(text, color) {
+            msgEl.textContent = text;
+            msgEl.style.color = color;
+            gsap.fromTo(msgEl, 
+                { opacity: 0, scale: 0.5, y: 0 }, 
+                { opacity: 1, scale: 1, y: -50, duration: 0.4, ease: "back.out(2)" }
+            );
+            gsap.to(msgEl, { opacity: 0, y: -100, delay: 1, duration: 0.5 });
+        }
+
+    </script>
+</body>
+</html>

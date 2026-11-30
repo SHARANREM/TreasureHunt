@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Old Room - Dusty Cabin</title>
+    <style>
+        /* --- IMPORTS --- */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+
+        :root {
+            --wood-dark: #1e140f;
+            --wood-light: #3e2f24;
+            --parchment: #d6c6ac;
+            --gold: #ffb74d;
+            --firefly-color: #ffcc00;
+        }
+
+        body {
+            background-color: #0f0a06;
+            /* Wooden Floor Texture */
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 60px);
+            color: var(--parchment);
+            font-family: 'Cormorant Garamond', serif;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- VIGNETTE OVERLAY (Dark corners) --- */
+        .vignette {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,0.85) 100%);
+            pointer-events: none; /* Let clicks pass through */
+            z-index: 999;
+        }
+
+        /* --- PARTICLE CONTAINER --- */
+        #particle-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -1; /* Behind text */
+            overflow: hidden;
+        }
+
+        /* --- DUST & FIREFLY CLASSES --- */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .dust {
+            background: rgba(255, 255, 255, 0.3);
+            animation: floatDust linear infinite;
+        }
+
+        .firefly {
+            background: var(--firefly-color);
+            box-shadow: 0 0 6px 1px rgba(255, 200, 0, 0.6);
+            animation: floatFirefly ease-in-out infinite;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes floatDust {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            20% { opacity: 0.5; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-100px) translateX(20px); opacity: 0; }
+        }
+
+        @keyframes floatFirefly {
+            0% { transform: translate(0, 0) scale(1); opacity: 0; }
+            20% { opacity: 0.8; }
+            50% { transform: translate(30px, -40px) scale(1.2); opacity: 1; }
+            80% { opacity: 0.8; }
+            100% { transform: translate(-20px, -80px) scale(0.5); opacity: 0; }
+        }
+
+        /* --- TEXT STYLING (Similar to previous, but refined) --- */
+        h1 {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            width: 100%;
+            max-width: 720px;
+            margin-bottom: 25px;
+            font-weight: 400;
+            padding: 20px 25px;
+            /* Wood texture border */
+            border-left: 4px solid #5c4028;
+            border-right: 1px solid rgba(92, 64, 40, 0.3);
+            /* Dark semi-transparent background to read text over particles */
+            background: rgba(30, 20, 15, 0.85); 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            backdrop-filter: blur(2px);
+            position: relative;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        h1:hover {
+            transform: scale(1.02);
+            background: rgba(40, 28, 20, 0.95);
+            border-left: 4px solid var(--gold);
+        }
+
+        h1 b {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1rem;
+            display: block;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255, 183, 77, 0.2);
+            padding-bottom: 4px;
+            width: max-content;
+        }
+
+        /* Narrative Text Color */
+        h1 { color: #ccc1b0; }
+
+        /* End Section */
+        div.end-card {
+            margin-top: 60px;
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid var(--gold);
+            border-bottom: 1px solid var(--gold);
+            background: rgba(0,0,0,0.6);
+            z-index: 10;
+        }
+
+        div.end-card h1 {
+            background: none;
+            border: none;
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            color: var(--gold);
+            box-shadow: none;
+            text-shadow: 0 0 15px rgba(255, 160, 60, 0.6);
+            text-align: center;
+        }
+
+        div.end-card h3 {
+            font-family: 'Special Elite', monospace;
+            color: #a89f91;
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.1rem; padding: 15px; }
+            div.end-card h1 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- VISUAL EFFECTS CONTAINERS -->
+    <div class="vignette"></div>
+    <div id="particle-container"></div>
+
+    <!-- SCRIPT CONTENT -->
+
+    <h1><b>Narrator:</b>  
+    After running through every confusing path of the maze (and arguing with the walls at least twice),  
+    the Captain and his crew finally stumbled into… a very strange room.</h1>
+
+    <h1><b>Narrator:</b>  
+    It looked ancient, wobbly, and honestly smelled like it hadn’t been cleaned since Episode 1.  
+    In the center sat a rocking chair, creaking louder than the Captain’s knees after sprinting.</h1>
+
+    <h1><b>Narrator:</b>  
+    And on it… an old man. Sleeping like a champion.</h1>
+
+    <h1><b>Captain:</b> Uh… hello sir? Excuse me?</h1>
+
+    <h1><b>Old Man:</b> AHHH BLWAAAH!! WORAJF!!  
+    WHO DARES INTERRUPT MY DEEP SPIRITUAL MEDITATION?!</h1>
+
+    <h1><b>Captain:</b> Meditation?  
+    Sir… you were snoring so loud the maze almost collapsed.</h1>
+
+    <h1><b>Old Man:</b> SNORING?!  
+    That was… uh… the sound of inner peace.</h1>
+
+    <h1><b>Captain:</b> Inner peace comes with a nose bubble?</h1>
+
+    <h1><b>Old Man:</b> THAT BUBBLE WAS PART OF THE TECHNIQUE!</h1>
+
+    <h1><b>Captain:</b> Right… sure… Master Bubble Nose.</h1>
+
+    <h1><b>Captain:</b> So… what is this place?  
+    Why is there a house INSIDE a maze INSIDE a lighthouse INSIDE… whatever dimension this is?</h1>
+
+    <h1><b>Old Man:</b> Hmph…  
+    My name is <b>Kureha</b>.</h1>
+
+    <h1><b>Kureha:</b> I was once the greatest navigator to ever sail the seas…  
+    until I lost everything to a wicked gardener.</h1>
+
+    <h1><b>Captain:</b> A gardener… defeated you?</h1>
+
+    <h1><b>Kureha:</b> Don’t laugh.  
+    His scissors were… legendary.</h1>
+
+    <h1><b>Kureha:</b> After that humiliation, I retired here.  
+    Peaceful. Quiet. No plants. No lawn work. Perfect.</h1>
+
+    <h1><b>Captain:</b> Well, we’re not here for gardening lessons!</h1>
+
+    <h1><b>Captain:</b> We are the crew who will find the <b>One Piece</b>  
+    and I will become the <b>King of the Pirates!</b></h1>
+
+    <h1><b>Kureha:</b> King of the Pirates, huh?  
+    Everyone says that these days…</h1>
+
+    <h1><b>Kureha:</b> Still… reaching this far through my maze means you’re not completely useless.</h1>
+
+    <h1><b>Captain:</b> Thank you… I think?</h1>
+
+    <h1><b>Captain:</b> Honestly, I came here because the Narrator told me to.</h1>
+
+    <h1><b>Kureha:</b> The… Narrator?</h1>
+
+    <h1><b>Narrator:</b> HEY! Stop exposing me!</h1>
+
+    <h1><b>Captain:</b> SEE?! He’s real!</h1>
+
+    <h1><b>Kureha:</b> …Captain, I believe the maze may have damaged your brain.</h1>
+
+    <h1><b>Captain:</b> Fair enough.</h1>
+
+    <h1><b>Kureha:</b> Listen carefully.</h1>
+
+    <h1><b>Kureha:</b> If you want to continue your journey, take the port outside.  
+    It will lead you to the <b>Forest Lands</b>.</h1>
+
+    <h1><b>Kureha:</b> From there, you may reach <b>Capetown</b>, where help awaits.</h1>
+
+    <h1><b>Kureha:</b> But beware…</h1>
+
+    <h1><b>Kureha:</b> If you ever meet someone wearing a gardening hat…  
+    holding a long pair of scissors…</h1>
+
+    <h1><b>Kureha:</b> Remember this clue:</h1>
+
+    <h1><b>“See without blinking…  
+    Reach the 30, 30 combinations…  
+    And one win.”</b></h1>
+
+    <h1><b>Narrator:</b>  
+    With Kureha’s strange advice, the Captain finally leaves the lighthouse,  
+    heading toward the port… and the next stage of this ridiculous adventure.</h1>
+
+    <h1><b>Captain:</b> HE SPOKE AGAIN!!</h1>
+
+    <h1><b>Kureha:</b> Yep. Definitely brain damage.</h1>
+
+    <h1><b>Captain:</b> Whatever! Goodbye!</h1>
+
+    <div class="end-card">
+        <h1>🌙 To Be Continued...</h1>
+        <h3>Next Destination: The Forest Land</h3>
+    </div>
+
+<script>
+    // --- PARTICLE GENERATOR ---
+    window.onload = function () {
+        
+        // 1. Logic for redirection (from your original code)
+        let storedValue = localStorage.getItem("3245H");
+        if (storedValue === null || storedValue !== "324331333_error") {
+            // window.location.href = "234445234455.html"; 
+            console.log("Redirect paused for preview.");
+        }
+
+        // 2. Logic for Fireflies and Dust
+        const container = document.getElementById('particle-container');
+        const particleCount = 50; // Total particles
+
+        for (let i = 0; i < particleCount; i++) {
+            createParticle(container);
+        }
+    };
+
+    function createParticle(container) {
+        const particle = document.createElement('div');
+        
+        // Randomly decide if it's a dust mote or a firefly
+        // 20% chance of firefly, 80% chance of dust
+        const isFirefly = Math.random() > 0.8; 
+        
+        particle.classList.add('particle');
+        particle.classList.add(isFirefly ? 'firefly' : 'dust');
+
+        // Random Positioning
+        const x = Math.random() * 100; // 0 to 100vw
+        const y = Math.random() * 100; // 0 to 100vh
+        
+        // Random Size
+        const size = isFirefly ? (Math.random() * 3 + 2) : (Math.random() * 2 + 1);
+        
+        // Random Animation Duration (makes them feel organic)
+        const duration = Math.random() * 10 + 5; // Between 5s and 15s
+        const delay = Math.random() * 5;
+
+        // Apply styles
+        particle.style.left = `${x}%`;
+        particle.style.top = `${y}%`;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.animationDuration = `${duration}s`;
+        particle.style.animationDelay = `-${delay}s`; // Negative delay starts animation mid-way
+
+        container.appendChild(particle);
+    }
+</script>
+
+</body>
+</html>

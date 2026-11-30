@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Island | Poneglyph Decryption</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Special+Elite&display=swap');
+
+        :root {
+            --stone-bg: #2c2c2c;
+            --stone-light: #4a4a4a;
+            --gold: #ffd700;
+            --ocean-blue: #0077be;
+            --blood-red: #8b0000;
+            --text-color: #e0e0e0;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            background-image: url('https://www.transparenttextures.com/patterns/dark-matter.png');
+            color: var(--text-color);
+            font-family: 'Special Elite', serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        #story, #story-ending {
+            background: rgba(44, 44, 44, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid var(--ocean-blue);
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1, h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 10px;
+        }
+
+        .dialogue b {
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+        }
+
+        #poneglyph-quiz {
+            display: none;
+            background: #333;
+            background-image: url('https://www.transparenttextures.com/patterns/rock.png');
+            border: 15px solid #222;
+            padding: 40px;
+            position: relative;
+            box-shadow: inset 0 0 50px #000, 0 0 20px rgba(255, 215, 0, 0.2);
+            margin: 40px 0;
+        }
+
+        .decrypt-btn {
+            display: block;
+            margin: 40px auto;
+            padding: 20px 40px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            background: var(--blood-red);
+            color: white;
+            border: 3px solid var(--gold);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px var(--blood-red);
+        }
+
+        .decrypt-btn:hover {
+            transform: scale(1.1);
+            background: var(--gold);
+            color: black;
+            box-shadow: 0 0 30px var(--gold);
+        }
+
+        ol { list-style: none; padding: 0; }
+        li {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #555;
+        }
+
+        input[type="number"] {
+            background: #111;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 10px;
+            width: 120px;
+            font-family: 'Special Elite', serif;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #444;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover { background: var(--gold); color: black; }
+
+        .narrator {
+            font-style: italic;
+            color: #aaa;
+            margin: 15px 0;
+            display: block;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <section id="story">
+        <h1>Island Surfing Begins</h1>
+        <span class="narrator">After the intense and unnecessarily dramatic fight with the gardener (who only wanted them to stop stepping on his tulips), the crew finally began their journey of Island Surfing.</span>
+
+        <p class="dialogue"><b>Nami:</b> "We finally got the map! According to this, we need to cross three islands. Each island has Poneglyphs... which means more work for Robin and more headache for me."</p>
+        <p class="dialogue"><b>Jimbe:</b> "Why don’t we just sail directly to the last island? Also, fuel is expensive. And by fuel, I mean cola. We're running on fumes and sugar."</p>
+        <p class="dialogue"><b>Sanji:</b> "More importantly, we need food. If we skip islands, the Captain will start looking at the emergency reindeer with 'barbecue' eyes."</p>
+        <p class="dialogue"><b>Captain:</b> "Is the wood on this ship edible? It looks crunchy."</p>
+
+        <hr>
+        <h2>Arrival at the First Island</h2>
+        <span class="narrator">The island smelled like expired coconuts and regret. The crew found the Poneglyph hidden behind a very helpful villager who was just happy someone was talking to him.</span>
+    </section>
+
+    <!-- The Trigger -->
+    <button class="decrypt-btn" id="start-btn" onclick="startDecryption()">START DECRYPTING PONEGLYPH</button>
+
+    <section id="poneglyph-quiz">
+        <h2>Poneglyph Numerical Trial</h2>
+        <p style="text-align: center; font-size: 0.8rem; color: #888;">[SYSTEM: ANSWERS ARE HASHED FOR SECURITY]</p>
+
+        <ol id="quiz-list">
+            <li>
+                <p>1. A train has some people. 19 get off, 17 get on. Now there are 63. How many were there originally?</p>
+                <input type="number" class="quiz-input" data-answer="108c995b953c8a35561103e2014cf828eb654a99e310f87fab94c2f4b7d2a04f">
+            </li>
+            <li>
+                <p>2. A snail climbs 5m a day and slides 4m at night in a 20m pit. How many days to reach the top?</p>
+                <input type="number" class="quiz-input" data-answer="b17ef6d19c7a5b1ee83b907c595526dcb1eb06db8227d650d5dda0a9f4ce8cd9">
+            </li>
+            <li>
+                <p>3. If 5 ships catch 5 fish in 5 minutes, how many minutes for 100 ships to catch 100 fish?</p>
+                <input type="number" class="quiz-input" data-answer="ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d">
+            </li>
+            <li>
+                <p>4. I am 6 years old. My sister is half my age. When I am 70, how old is she?</p>
+                <input type="number" class="quiz-input" data-answer="49d180ecf56132819571bf39d9b7b342522a2ac6d23c1418d3338251bfe469c8">
+            </li>
+            <li>
+                <p>5. A bat and a ball cost $1.10. The bat costs $1.00 more than the ball. How many cents is the ball?</p>
+                <input type="number" class="quiz-input" data-answer="ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d">
+            </li>
+            <li>
+                <p>6. Look at this sequence: 2, 1, 1/2, 1/4... What is the next number's denominator?</p>
+                <input type="number" class="quiz-input" data-answer="2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3">
+            </li>
+            <li>
+                <p>7. A farmer has 17 sheep. All but 9 die. How many sheep are left?</p>
+                <input type="number" class="quiz-input" data-answer="19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7">
+            </li>
+            <li>
+                <p>8. How many months in the year have 28 days?</p>
+                <input type="number" class="quiz-input" data-answer="6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918">
+            </li>
+            <li>
+                <p>9. Divide 30 by half (0.5) and add 10. What is the result?</p>
+                <input type="number" class="quiz-input" data-answer="ff5a1ae012afa5d4c889c50ad427aaf545d31a4fac04ffc1c4d03d403ba4250a">
+            </li>
+            <li>
+                <p>10. If there are 3 apples and you take away 2, how many apples do YOU have?</p>
+                <input type="number" class="quiz-input" data-answer="d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35">
+            </li>
+        </ol>
+
+        <button class="submit-btn" onclick="validateAnswers()">SUBMIT TO THE ANCIENTS</button>
+    </section>
+
+    <section id="story-ending">
+        <p class="dialogue"><b>Captain:</b> "Can I punch the numbers? Maybe if I hit the '9' hard enough it becomes a '1' and we win?"</p>
+        <p class="dialogue"><b>Nami:</b> "That is not how math, or reality, works."</p>
+        <span class="narrator">And so, the greatest pirates of the era were defeated by a middle-school math test.</span>
+    </section>
+</div>
+
+<script>
+    // Reveal the quiz
+    function startDecryption() {
+        const quiz = document.getElementById('poneglyph-quiz');
+        const btn = document.getElementById('start-btn');
+        btn.innerHTML = "DECRYPTING ANCIENT SCRIPT...";
+        btn.disabled = true;
+        
+        setTimeout(() => {
+            btn.style.display = "none";
+            quiz.style.display = "block";
+            quiz.scrollIntoView({ behavior: 'smooth' });
+        }, 1500);
+    }
+
+    // Helper to hash user input
+    async function sha256(message) {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Main validation logic
+    async function validateAnswers() {
+        const inputs = document.querySelectorAll('.quiz-input');
+        let allCorrect = true;
+
+        for (let input of inputs) {
+            const userVal = input.value.trim();
+            const correctHash = input.getAttribute('data-answer');
+            
+            if (userVal === "") {
+                allCorrect = false;
+                break;
+            }
+
+            const hashedUserVal = await sha256(userVal);
+            
+            if (hashedUserVal !== correctHash) {
+                allCorrect = false;
+            }
+        }
+
+        if (allCorrect) {
+            alert("✨ YOU HAVE CRACKED IT! ✨\nThe Poneglyph glows with a mysterious light. You've earned the first code 99!");
+            window.location.href = "Second Island.html"
+            document.body.style.backgroundColor = "#004d00"; 
+        } else {
+            alert("❌ The Poneglyph remains silent. Your logic is flawed, Captain.");
+        }
+    }
+</script>
+
+</body>
+</html>

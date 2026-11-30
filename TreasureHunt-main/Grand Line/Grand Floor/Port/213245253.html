@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help Toby - Boss Battle Redux</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Roboto+Mono:wght@500&display=swap');
+
+    :root {
+      --ocean-top: #2b5876;
+      --ocean-bot: #4e4376;
+      --sand: #f4e4bc;
+      --danger: #ff4d4d;
+      --hero: #4caf50;
+      --disabled: #555;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, var(--ocean-top) 0%, var(--ocean-bot) 100%);
+      color: white;
+      font-family: 'Roboto Mono', monospace;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none; /* Prevent text highlighting during mash */
+    }
+
+    /* STORY SECTION STYLES */
+    #story-container {
+      width: 90%;
+      max-width: 600px;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 20px;
+      margin-bottom: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .dialogue-box {
+      background: rgba(255, 255, 255, 0.1);
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      border-left: 5px solid #fff;
+    }
+
+    h1 { font-size: 1rem; margin: 0; line-height: 1.5; font-weight: normal; }
+    b { font-family: 'Bangers', cursive; font-size: 1.3rem; letter-spacing: 1px; text-transform: uppercase; }
+
+    /* Character Colors */
+    .char-captain b { color: #ff5252; }
+    .char-sanji b { color: #ffd700; }
+    .char-usopp b { color: #deb887; }
+    .char-toby b { color: #87ceeb; }
+    .char-narrator b { color: #aaa; }   
+    .char-monster b { color: #ff00ff; text-shadow: 0 0 5px #ff00ff; }
+
+    hr { border-color: rgba(255,255,255,0.2); margin: 20px 0; }
+
+    /* BATTLE ARENA STYLES */
+    #battle-stage {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      height: 450px;
+      background: linear-gradient(to bottom, #87CEEB 0%, #006994 50%, #003366 100%);
+      border: 4px solid #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 50px;
+      box-shadow: 0 0 20px rgba(0,255,255,0.3);
+    }
+
+    /* WAVES ANIMATION */
+    .wave {
+      position: absolute;
+      bottom: 0;
+      width: 200%;
+      height: 60px;
+      background: url('https://i.imgur.com/u5e5c7W.png') repeat-x;
+      background-size: 50% 100%;
+      opacity: 0.6;
+      animation: waveMove 5s linear infinite;
+    }
+    .wave:nth-child(2) { bottom: 10px; opacity: 0.4; animation: waveMove 7s linear infinite reverse; }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* BOSS STYLES */
+    #boss-container {
+      text-align: center;
+      margin-top: 40px;
+      position: relative;
+      z-index: 2;
+      height: 100px;
+    }
+    #crab-sprite {
+      font-size: 100px;
+      display: inline-block;
+      filter: drop-shadow(0 0 10px red);
+      transition: transform 0.2s;
+    }
+
+    /* Boss Animations */
+    .boss-idle { animation: hoverBoss 3s ease-in-out infinite; }
+    .boss-charge { animation: shakeBoss 0.1s infinite; filter: brightness(2) drop-shadow(0 0 20px red) !important; }
+    .boss-attack { transform: scale(1.5) translateY(20px); }
+    .boss-stunned { filter: grayscale(100%) brightness(0.7); transform: rotate(180deg) translateY(-20px); }
+
+    @keyframes hoverBoss { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes shakeBoss { 0% { transform: translate(2px, 2px); } 100% { transform: translate(-2px, -2px); } }
+
+    /* PLAYER STYLES */
+    #player-container {
+      text-align: center;
+      margin-bottom: 30px;
+      position: relative;
+      z-index: 5;
+      transition: transform 0.2s ease-out;
+    }
+    #boat-sprite {
+      font-size: 70px;
+      display: inline-block;
+      filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5));
+      animation: rockBoat 2s ease-in-out infinite;
+    }
+
+    /* UI & CONTROLS */
+    #ui-layer {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      padding: 15px;
+      box-sizing: border-box;
+      display: flex;
+      justify-content: space-between;
+      z-index: 10;
+      background: rgba(0,0,0,0.4);
+    }
+
+    .hp-box {
+      background: #222;
+      padding: 8px 12px;
+      border-radius: 8px;
+      width: 40%;
+      border: 2px solid #555;
+    }
+    .hp-bar-bg { width: 100%; height: 12px; background: #444; margin-top: 5px; border-radius: 6px; overflow: hidden;}
+    .hp-bar-fill { height: 100%; transition: width 0.3s ease; }
+    #crab-hp-fill { background: var(--danger); width: 100%; }
+    #player-hp-fill { background: var(--hero); width: 100%; }
+
+    #controls {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    button {
+      font-family: 'Bangers', cursive;
+      font-size: 1.8rem;
+      padding: 15px 40px;
+      border: 3px solid #000;
+      border-radius: 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.5);
+      transition: all 0.1s;
+      width: 160px;
+    }
+    button:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0,0,0,0.5); }
+    
+    .btn-atk { background: var(--danger); color: white; }
+    .btn-ddg { background: var(--hero); color: white; }
+
+    /* Disabled State */
+    .btn-disabled {
+      background: #777 !important;
+      color: #aaa !important;
+      border-color: #555 !important;
+      cursor: not-allowed;
+      transform: translateY(5px);
+      box-shadow: none !important;
+      opacity: 0.6;
+    }
+
+    /* STATUS TEXT */
+    #status-overlay {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80%;
+      text-align: center;
+      z-index: 30;
+      pointer-events: none;
+    }
+    #status-text {
+      background: rgba(0,0,0,0.85);
+      padding: 15px 25px;
+      border-radius: 15px;
+      font-size: 1.4rem;
+      color: white;
+      border: 3px solid white;
+      box-shadow: 0 0 15px rgba(255,255,255,0.2);
+    }
+    .text-danger { border-color: #ff4d4d !important; color: #ffcccc !important; animation: pulseRed 0.5s infinite; }
+    .text-safe { border-color: #4caf50 !important; color: #ccffcc !important; }
+
+    @keyframes pulseRed { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+    /* START BUTTON OVERLAY */
+    #start-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(3px);
+    }
+    
+    #btn-start-game {
+      background: #ffd700;
+      color: #000;
+      font-size: 2.5rem;
+      width: auto;
+      animation: pulseStart 1.5s infinite;
+    }
+    
+    @keyframes pulseStart {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* FX Classes */
+    .shake-screen { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-4px, 0, 0); }
+      20%, 80% { transform: translate3d(6px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+      40%, 60% { transform: translate3d(8px, 0, 0); }
+    }
+
+    .flash-hit { animation: flashRed 0.2s ease-out; }
+    @keyframes flashRed { 0% { background: rgba(255,0,0,0); } 50% { background: rgba(255,0,0,0.5); } 100% { background: rgba(255,0,0,0); } }
+
+    .dodge-anim { transform: translateX(-150px) rotate(-20deg) !important; }
+
+    /* Splash Particle */
+    .splash {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: #fff;
+      border-radius: 50%;
+      animation: splashAnim 0.5s ease-out forwards;
+      pointer-events: none;
+      z-index: 4;
+    }
+    @keyframes splashAnim {
+      0% { transform: scale(1) translate(0,0); opacity: 1; }
+      100% { transform: scale(0) translate(var(--tx), -60px); opacity: 0; }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- STORY CONTENT WRAPPER -->
+  <div id="story-container">
+    <div class="dialogue-box char-captain"><h1><b>Captain:</b> Kid… we’ll help you.</h1></div>
+    <div class="dialogue-box char-captain"><h1><b>Captain:</b> Not just because we’re heroes or anything…</h1></div>
+    <div class="dialogue-box char-captain"><h1><b>Captain:</b> But because… WE ALSO HAVE NO FOOD LEFT.</h1></div>
+    <div class="dialogue-box char-sanji"><h1><b>Sanji:</b> Captain, you ate the emergency supplies.</h1></div>
+    <div class="dialogue-box char-captain"><h1><b>Captain:</b> That’s not important right now!</h1></div>
+    <div class="dialogue-box char-toby"><h1><b>Toby:</b> …You pirates are really strange.</h1></div>
+    <div class="dialogue-box char-usopp"><h1><b>Usopp:</b> Strange?! No, kid! You are standing before the greatest warrior of the seas!</h1></div>
+    
+    <hr>
+    
+    <div class="dialogue-box char-narrator"><h1><b>Narrator:</b> Toby led them to a secret bush... showing a hidden boat.</h1></div>
+    <div class="dialogue-box char-captain"><h1><b>Captain:</b> A secret boat?!</h1></div>
+    <div class="dialogue-box char-usopp"><h1><b>Usopp:</b> Perfect! A stage for my greatness!</h1></div>
+
+    <hr>
+
+    <div class="dialogue-box char-narrator"><h1><b>Narrator:</b> They sailed into the Crab's Sea. Toby caught a small fish... but then...</h1></div>
+    <div class="dialogue-box char-narrator"><h1><b>Narrator:</b> A massive shadow rose from the depths…</h1></div>
+    
+    <div class="dialogue-box char-monster" style="background: rgba(255,0,0,0.2);">
+      <h1><b>CRAB MONSTER:</b> YOU MONKEYS DARE TO STEAL MY FOOD… IN MY PRESENCE?!</h1>
+    </div>
+
+    <div class="dialogue-box char-captain"><h1><b>Captain:</b> Crew… BATTLE POSITIONS!</h1></div>
+  </div>
+  <h2>⚔ EPIC BOSS BATTLE ⚔</h2>
+
+  <div id="battle-stage">
+    
+    <!-- START OVERLAY -->
+    <div id="start-overlay">
+      <button id="btn-start-game" onclick="startBattle()">START BATTLE</button>
+    </div>
+
+    <!-- Background FX -->
+    <div class="wave"></div>
+    <div class="wave"></div>
+    <div id="flash-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:25;"></div>
+
+    <!-- UI -->
+    <div id="ui-layer">
+      <div class="hp-box">
+        <b>GIANT CRAB</b>
+        <div class="hp-bar-bg"><div id="crab-hp-fill" class="hp-bar-fill"></div></div>
+      </div>
+      <div class="hp-box" style="text-align: right;">
+        <b>CAPTAIN'S BOAT</b>
+        <div class="hp-bar-bg"><div id="player-hp-fill" class="hp-bar-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Sprites -->
+    <div id="boss-container">
+      <div id="crab-sprite" class="boss-idle">🦀</div>
+    </div>
+
+    <div id="status-overlay">
+      <div id="status-text">READ STORY ABOVE...</div>
+    </div>
+
+    <div id="player-container">
+      <div id="boat-sprite">⛵</div>
+    </div>
+
+    <!-- Controls -->
+    <div id="controls">
+      <button id="btn-dodge" class="btn-ddg btn-disabled" onclick="handleDodge()">DODGE</button>
+      <button id="btn-attack" class="btn-atk btn-disabled" onclick="handleAttack()">ATTACK</button>
+    </div>
+
+  </div>
+
+  <script>
+    // --- GAME CONFIGURATION ---
+    const MAX_CRAB_HP = 10;
+    const MAX_PLAYER_HP = 5;
+    
+    // --- BATTLE STATE ---
+    let crabHP = MAX_CRAB_HP;
+    let playerHP = MAX_PLAYER_HP;
+    let gameState = "START"; 
+    let timers = []; 
+    
+    // --- ADVANCED MECHANICS VARIABLES ---
+    let attackWindowStart = 0;       // For Perfect Dodge timing
+    let isPerfectDodge = false;      // Did player dodge perfectly?
+    let attackCooldown = false;      // Anti-spam for Attack button
+    let attacksInQueue = 0;          // For Combo Mode (Phase 2)
+    let spamClickCount = 0;          // Anti-spam click counter
+    let spamTimer = null;            // Resets click counter
+
+    // --- DOM ELEMENTS ---
+    const ui = {
+      crabBar: document.getElementById('crab-hp-fill'),
+      playerBar: document.getElementById('player-hp-fill'),
+      crabSprite: document.getElementById('crab-sprite'),
+      boat: document.getElementById('player-container'),
+      status: document.getElementById('status-text'),
+      btnDodge: document.getElementById('btn-dodge'),
+      btnAttack: document.getElementById('btn-attack'),
+      flash: document.getElementById('flash-overlay'),
+      startOverlay: document.getElementById('start-overlay')
+    };
+
+    const crabAttacks = ["BUBBLE BEAM", "TITAN CLAW", "TSUNAMI WAVE", "SHELL CRUSH"];
+    const captainQuotes = [
+      "Gomu Gomu no... PISTOL!", "Take this, you overgrown appetizer!",
+      "Full speed ahead! RAMMING SPEED!", "For the emergency food supplies!!"
+    ];
+
+    // --- INITIALIZATION ---
+    function init() {
+      updateHP();
+      setButtons(false, false);
+      // Start global click listener for anti-spam
+      document.addEventListener('click', trackSpam);
+      // Wait for user to click START
+    }
+
+    function startBattle() {
+      ui.startOverlay.style.display = 'none';
+      setStatus("GET READY...", "white");
+      setTimeout(() => { nextTurn(); }, 1000);
+    }
+
+    // --- CORE LOOP ---
+    
+    function nextTurn() {
+      if (playerHP <= 0 || crabHP <= 0) return;
+
+      gameState = "IDLE";
+      ui.crabSprite.className = "boss-idle";
+      ui.boat.className = "";
+      
+      updateBossVisuals();
+      setStatus("The Crab is watching...", "white");
+      setButtons(false, false);
+
+      // --- DIFFICULTY SCALING: IDLE DELAY ---
+      // As HP drops, crab acts faster.
+      let missingHealth = MAX_CRAB_HP - crabHP;
+      let delay = Math.max(800, 2500 - (missingHealth * 150)); 
+      
+      // --- COMBO MODE LOGIC (PHASE 2) ---
+      // If HP < 30% (approx 6 HP), chance to double attack
+      if (crabHP < (MAX_CRAB_HP * 0.35) && attacksInQueue === 0) {
+        if (Math.random() > 0.4) {
+             attacksInQueue = 2; // Queue up a double attack
+        } else {
+             attacksInQueue = 1;
+        }
+      } else if (attacksInQueue === 0) {
+        attacksInQueue = 1; // Standard single attack
+      }
+
+      addTimer(() => {
+        telegraphAttack();
+      }, delay);
+    }
+
+    function telegraphAttack() {
+      gameState = "TELEGRAPH";
+      
+      // --- DIFFICULTY: FAKE TELEGRAPHS ---
+      // 25% chance to fake an attack if HP is below 70%
+      const shouldFake = (crabHP < MAX_CRAB_HP * 0.7) && (Math.random() < 0.25);
+
+      if (shouldFake) {
+        gameState = "FAKE_OUT";
+        ui.crabSprite.className = "boss-charge";
+        setStatus("⚠️ WARNING: TITAN CLAW...?", "#ffdddd"); // Note the question mark
+        
+        // If player presses DODGE during "FAKE_OUT", they get punished.
+        // If they wait, we loop back to real attack immediately.
+        addTimer(() => {
+             setStatus("👀 HE FAKED IT!", "orange");
+             // Short pause then real attack
+             addTimer(() => { telegraphAttackReal(); }, 800);
+        }, 1000);
+
+      } else {
+        telegraphAttackReal();
+      }
+    }
+
+    function telegraphAttackReal() {
+      gameState = "TELEGRAPH";
+      const attackName = crabAttacks[Math.floor(Math.random() * crabAttacks.length)];
+      
+      ui.crabSprite.className = "boss-charge"; 
+      
+      // Combo text handling
+      let prefix = attacksInQueue > 1 ? "(COMBO!) " : "";
+      setStatus(`⚠️ ${prefix}WARNING: ${attackName}!`, "#ffdddd");
+      
+let missingHealth = MAX_CRAB_HP - crabHP;
+let windUpTime = Math.max(600, 1800 - (missingHealth * 100));
+
+// Combo slower
+if (attacksInQueue > 1) {
+    windUpTime += 500;
+}
+
+// Low HP fairness nerf
+if (crabHP <= 2) {
+    windUpTime -= 200;
+}
+
+
+
+      addTimer(() => {
+        triggerAttackWindow(attackName);
+      }, windUpTime);
+    }
+
+    function triggerAttackWindow(attackName) {
+      gameState = "DODGE_WINDOW";
+      attackWindowStart = Date.now(); // Mark time for Perfect Dodge
+      
+      setStatus("🔴 DODGE NOW!!!", "red");
+      ui.status.classList.add('text-danger');
+      ui.crabSprite.className = "boss-attack"; 
+      
+      setButtons(true, false); 
+
+let missingHealth = Math.min(MAX_CRAB_HP - crabHP, 5);
+
+// Fair dodge timing floor
+// Slightly harder only at low HP
+let reactionTime = Math.max(350, 850 - (missingHealth * 60));
+
+
+
+
+      addTimer(() => {
+        if (gameState === "DODGE_WINDOW") {
+          takeDamage(attackName);
+        }
+      }, reactionTime); 
+    }
+
+    // --- PLAYER ACTIONS ---
+
+    function handleDodge() {
+      if (checkSpamPenalty()) return;
+
+      // 1. PUNISH FAKE OUT
+      if (gameState === "FAKE_OUT") {
+         takeDamage("FEINT ATTACK");
+         return;
+      }
+
+      if (gameState !== "DODGE_WINDOW") return;
+
+      clearTimers();
+      
+      // --- PERFECT DODGE CALCULATION ---
+      let reactionDiff = Date.now() - attackWindowStart;
+      isPerfectDodge = (reactionDiff <= 200); // 200ms window for perfect
+
+      ui.boat.classList.add('dodge-anim');
+      createSplash();
+      ui.status.classList.remove('text-danger');
+
+      // --- COMBO HANDLING ---
+      attacksInQueue--; // Used one attack
+
+      if (attacksInQueue > 0) {
+        // BOSS ATTACKS AGAIN IMMEDIATELY
+        gameState = "IDLE"; // Reset state briefly
+        setStatus("😡 HE'S NOT DONE YET!", "orange");
+        setButtons(false, false);
+        ui.boat.classList.remove('dodge-anim');
+        
+        // Short pause before next swing of the combo
+        addTimer(() => {
+            telegraphAttackReal();
+        }, 1500);
+        
+      } else {
+        // BOSS IS VULNERABLE
+        startVulnerablePhase();
+      }
+    }
+
+    function startVulnerablePhase() {
+      gameState = "VULNERABLE";
+      ui.crabSprite.className = "boss-stunned"; 
+      
+      let msg = "💨 DODGED! The Crab is stuck!";
+      if (isPerfectDodge) msg = "✨ PERFECT DODGE! CRIT CHANCE!";
+      
+      setStatus(msg, isPerfectDodge ? "#00ffff" : "#4caf50");
+      setButtons(false, true); // Enable Attack
+
+      // Vulnerability lasts 2 seconds
+      addTimer(() => {
+        if (gameState === "VULNERABLE") {
+          setStatus("The Crab recovered!", "white");
+          setButtons(false, false);
+          ui.boat.classList.remove('dodge-anim');
+          addTimer(nextTurn, 1000);
+        }
+      }, 2000);
+    }
+
+    function handleAttack() {
+      if (checkSpamPenalty()) return;
+
+      // --- MECHANIC: FAILED ATTACK PENALTY ---
+      // If player attacks when boss is NOT vulnerable (and not on cooldown)
+      if (gameState !== "VULNERABLE") {
+          takeDamage("COUNTER-ATTACK");
+          return;
+      }
+
+      // --- MECHANIC: ATTACK COOLDOWN ---
+      if (attackCooldown) {
+          setStatus("⚠️ RECOVERING...", "gray");
+          return;
+      }
+
+      clearTimers();
+      gameState = "COOLDOWN";
+      
+      // Activate Cooldown
+      attackCooldown = true;
+      ui.btnAttack.innerText = "WAIT...";
+      ui.btnAttack.classList.add('btn-disabled');
+
+      // Calculate Damage
+      let damage = 1;
+      let hitMsg = "HIT!";
+      
+      // --- MECHANIC: PERFECT DODGE BONUS ---
+      if (isPerfectDodge) {
+          damage = 2; // Double damage
+          hitMsg = "CRITICAL HIT!!";
+          createSplash(); // Extra FX
+      }
+
+      crabHP -= damage;
+      updateHP();
+      
+      document.getElementById('boss-container').classList.add('shake-screen');
+      const quote = captainQuotes[Math.floor(Math.random() * captainQuotes.length)];
+      setStatus(`⚔️ ${quote} (${hitMsg})`, isPerfectDodge ? "#00ffff" : "#ffeb3b");
+      ui.boat.classList.remove('dodge-anim'); 
+
+      // Reset Cooldown after 1.2 seconds
+      setTimeout(() => {
+         attackCooldown = false;
+         ui.btnAttack.innerText = "ATTACK";
+      }, 1200);
+
+      setTimeout(() => {
+        document.getElementById('boss-container').classList.remove('shake-screen');
+        if (crabHP <= 0) {
+          victory();
+        } else {
+          addTimer(nextTurn, 1500);
+        }
+      }, 500);
+    }
+
+    function takeDamage(attackName) {
+      clearTimers(); // Stop any pending states
+      gameState = "HIT_STUN";
+      attacksInQueue = 0; // Combo breaks if player gets hit
+      
+      setButtons(false, false);
+      ui.status.classList.remove('text-danger');
+      document.body.classList.add('shake-screen');
+      ui.flash.classList.add('flash-hit');
+      
+      playerHP--;
+      updateHP();
+      setStatus(`❌ HIT BY ${attackName}!`, "#ff4d4d");
+
+      setTimeout(() => {
+        document.body.classList.remove('shake-screen');
+        ui.flash.classList.remove('flash-hit');
+        ui.crabSprite.className = "boss-idle";
+        ui.boat.classList.remove('dodge-anim');
+        
+        if (playerHP <= 0) {
+          gameOver();
+        } else {
+          addTimer(nextTurn, 2000);
+        }
+      }, 500);
+    }
+
+    // --- ANTI-SPAM SYSTEM ---
+    function trackSpam() {
+        spamClickCount++;
+        if (spamTimer) clearTimeout(spamTimer);
+        
+        // Reset counter after 500ms of no clicks
+        spamTimer = setTimeout(() => {
+            spamClickCount = 0;
+        }, 500);
+
+        // If more than 5 clicks in 500ms
+        if (spamClickCount > 5) {
+            triggerSpamPenalty();
+        }
+    }
+
+    function triggerSpamPenalty() {
+        if (gameState === "SPAM_LOCKED") return;
+        
+        let oldState = gameState;
+        gameState = "SPAM_LOCKED";
+        
+        setStatus("🛑 STOP PANICKING!", "gray");
+        setButtons(false, false);
+        ui.boat.style.filter = "grayscale(100%)";
+        
+        setTimeout(() => {
+            gameState = oldState; // Restore state (might be risky if in dodge window, but serves them right)
+            ui.boat.style.filter = "none";
+            spamClickCount = 0;
+            
+            // If we were in a dodge window, it likely expired, forcing a hit.
+            // If we were vulnerable, they lost time.
+             if (gameState === "VULNERABLE") {
+                setButtons(false, true);
+             } else if (gameState === "DODGE_WINDOW") {
+                setButtons(true, false);
+             }
+        }, 1500);
+    }
+
+    function checkSpamPenalty() {
+        return gameState === "SPAM_LOCKED";
+    }
+
+    // --- UTILITIES ---
+
+    function updateBossVisuals() {
+      // Visual feedback: Crab gets redder as HP drops
+      let redness = (MAX_CRAB_HP - crabHP) * 30; 
+      ui.crabSprite.style.filter = `sepia(1) hue-rotate(-50deg) saturate(${1 + redness/50})`;
+    }
+
+    function setStatus(text, color) {
+      ui.status.innerText = text;
+      ui.status.style.color = color;
+      ui.status.style.borderColor = color === "white" ? "white" : color;
+    }
+
+    function setButtons(canDodge, canAttack) {
+      // Logic handled via classes for visuals
+      ui.btnDodge.classList.toggle('btn-disabled', !canDodge);
+      
+      // Attack button visual logic considers cooldown
+      if (!attackCooldown) {
+          ui.btnAttack.classList.toggle('btn-disabled', !canAttack);
+      }
+      
+      // Pointer events for strict control
+      ui.btnDodge.style.pointerEvents = canDodge ? 'auto' : 'none';
+      
+      // Allow clicking attack even if disabled to trigger "Failed Attack Penalty"
+      // So we generally leave pointerEvents auto for Attack unless hard locked
+      ui.btnAttack.style.pointerEvents = 'auto'; 
+      if (!canAttack && gameState !== "VULNERABLE") {
+          // Keep it clickable for the penalty logic, but visually disabled
+          ui.btnAttack.classList.add('btn-disabled'); 
+      }
+    }
+
+    function updateHP() {
+      const crabPct = Math.max(0, (crabHP / MAX_CRAB_HP) * 100);
+      const playerPct = Math.max(0, (playerHP / MAX_PLAYER_HP) * 100);
+      ui.crabBar.style.width = crabPct + '%';
+      ui.playerBar.style.width = playerPct + '%';
+    }
+
+    function addTimer(fn, time) {
+      const id = setTimeout(fn, time);
+      timers.push(id);
+    }
+
+    function clearTimers() {
+      timers.forEach(id => clearTimeout(id));
+      timers = [];
+    }
+
+    function createSplash() {
+      const rect = ui.boat.getBoundingClientRect();
+      for(let i=0; i<8; i++) {
+        let splash = document.createElement('div');
+        splash.classList.add('splash');
+        let tx = (Math.random() - 0.5) * 120 + 'px';
+        splash.style.setProperty('--tx', tx);
+        splash.style.left = (rect.left + rect.width/2) + 'px';
+        splash.style.bottom = '80px'; 
+        document.body.appendChild(splash);
+        setTimeout(() => splash.remove(), 600);
+      }
+    }
+
+    function gameOver() {
+      setStatus("💀 SHIPWRECKED! The Crab eats well tonight...", "red");
+      ui.boat.style.transform = "rotate(180deg) translateY(50px)"; 
+      ui.btnDodge.style.display = 'none';
+      ui.btnAttack.style.display = 'none';
+      setTimeout(() => {
+        if(confirm("Try Again?")) window.location.reload();
+      }, 2000);
+    }
+
+    function victory() {
+      ui.crabSprite.innerText = "💥";
+      ui.crabSprite.style.filter = "none";
+      setStatus("🏆 VICTORY! DINNER IS SERVED!", "#gold");
+      ui.btnDodge.style.display = 'none';
+      ui.btnAttack.style.display = 'none';
+      setTimeout(() => {
+        alert("You defeated the Guardian! The crew feasts tonight!");
+        if (confirm("Continue to next chapter?")) {
+           // Change this URL if needed
+           localStorage.setItem("134234", "3r233_3940");
+           window.location.href = "q37y3q3423.html";
+        }
+      }, 1000);
+    }
+
+    // Start the game
+    init();
+
+</script>
+</body>
+</html>

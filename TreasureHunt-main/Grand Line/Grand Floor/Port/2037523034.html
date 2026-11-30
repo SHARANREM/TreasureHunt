@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaving the Land of Forest - The Gardener's Game</title>
+    <style>
+        :root {
+            --forest-green: #1b4332;
+            --gold: #ffcc00;
+            --danger-red: #e63946;
+            --sea-blue: #a8dadc;
+        }
+
+        body {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1351&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--gold);
+            text-shadow: 2px 2px 10px black;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        #game-wrapper {
+            background: rgba(0, 0, 0, 0.85);
+            border: 3px solid var(--forest-green);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 0 30px rgba(0, 255, 100, 0.2);
+            text-align: center;
+        }
+
+        #story-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            min-height: 150px;
+            color: #e0e0e0;
+        }
+
+        .highlight {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* SIMON BUTTONS */
+        #simon-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 250px;
+            margin: 20px auto;
+            display: none; /* Hidden during story */
+        }
+
+        .simon-btn {
+            width: 110px;
+            height: 110px;
+            border-radius: 15px;
+            cursor: pointer;
+            border: 4px solid #333;
+            transition: all 0.1s;
+            opacity: 0.6;
+        }
+
+        .simon-btn:hover {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+
+        .simon-btn.active {
+            opacity: 1 !important;
+            transform: scale(0.95);
+            box-shadow: 0 0 40px currentColor;
+            border-color: white;
+        }
+
+        #green { background-color: #2ecc71; color: #2ecc71; }
+        #red { background-color: #e74c3c; color: #e74c3c; }
+        #yellow { background-color: #f1c40f; color: #f1c40f; }
+        #blue { background-color: #3498db; color: #3498db; }
+
+        /* NAV BUTTONS */
+        .nav-btn {
+            background: var(--forest-green);
+            color: white;
+            border: 2px solid var(--gold);
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .nav-btn:hover {
+            background: var(--gold);
+            color: black;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        #status-area {
+            margin-top: 15px;
+            font-weight: bold;
+            color: var(--gold);
+            height: 24px;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌲 Chapter: Leaving the Forest</h1>
+
+    <div id="game-wrapper">
+        <div id="story-box">
+            <p id="story-text">Loading adventure...</p>
+        </div>
+
+        <div id="simon-grid">
+            <div class="simon-btn" id="green" onclick="playerClick('green')"></div>
+            <div class="simon-btn" id="red" onclick="playerClick('red')"></div>
+            <div class="simon-btn" id="yellow" onclick="playerClick('yellow')"></div>
+            <div class="simon-btn" id="blue" onclick="playerClick('blue')"></div>
+        </div>
+
+        <div id="status-area"></div>
+
+        <div id="action-area">
+            <button class="nav-btn" id="next-btn" onclick="nextStory()">Continue...</button>
+        </div>
+    </div>
+
+    <script>
+        const storyText = document.getElementById("story-text");
+        const actionArea = document.getElementById("action-area");
+        const simonGrid = document.getElementById("simon-grid");
+        const statusArea = document.getElementById("status-area");
+        
+        let step = 0;
+        let gamePattern = [];
+        let userPattern = [];
+        let level = 1;
+        const winLimit = 30;
+        const colors = ["green", "red", "yellow", "blue"];
+        let isWaitingForInput = false;
+
+        // --- STORY ENGINE ---
+
+        function nextStory() {
+            step++;
+            
+            if (step === 1) {
+                storyText.innerHTML = `
+                    The golden scroll was finally theirs.<br><br>
+                    The crew stepped out of Cape Town, leaving the deep forest behind.<br><br>
+                    <span class="highlight">Captain:</span> "HAHA! With this map, the Grand Line is basically finished!"<br>
+                    <span class="highlight">Nami:</span> "Don't say that out loud, idiot."
+                `;
+            } else if (step === 2) {
+                storyText.innerHTML = `
+                    But suddenly... A figure stood at the edge of the shore.<br><br>
+                    A man wearing a torn gardening hat... holding an <span class="highlight">absurdly long pair of scissors</span>.<br><br>
+                    His smile was quiet. Too quiet.
+                `;
+            } else if (step === 3) {
+                storyText.innerHTML = `
+                    <span class="highlight">Ussop:</span> "W-WHY does he have scissors that big?!?"<br>
+                    <span class="highlight">Sanji:</span> "This is bad... the one Kureha mentioned... the one who defeated her!"<br><br>
+                    The crew froze.
+                `;
+            } else if (step === 4) {
+                storyText.innerHTML = `
+                    The Captain stepped forward, cracking his knuckles.<br><br>
+                    <span class="highlight">Captain:</span> "Running? Not happening. HEY WEIRD HAT!! You're the one who defeated Kureha?"
+                `;
+            } else if (step === 5) {
+                storyText.innerHTML = `
+                    <span class="highlight">Gardener:</span> "...Yes."<br><br>
+                    <span class="highlight">Ussop:</span> "HE ADMITTED IT SO CASUALLY!"<br><br>
+                    <span class="highlight">Gardener:</span> "You seek the One Piece? Then let us play a game. <span class="highlight">Simon Says.</span>"
+                `;
+                document.getElementById("next-btn").innerText = "Accept Challenge";
+            } else if (step === 6) {
+                startSimonGame();
+            }
+        }
+
+        // --- SIMON SAYS CORE LOGIC ---
+
+        function startSimonGame() {
+            // Setup UI
+            storyText.innerHTML = `
+                <span class="highlight">Gardener:</span> "Watch the light pattern carefully. Match it to survive." <br><br>
+                Progress: <span id="level-count">Level 1</span> / ${winLimit}
+            `;
+            actionArea.style.display = "none";
+            simonGrid.style.display = "grid";
+            
+            gamePattern = [];
+            level = 1;
+            nextRound();
+        }
+
+        function nextRound() {
+            userPattern = [];
+            isWaitingForInput = false;
+            statusArea.innerText = "Gardener is showing the way...";
+            document.getElementById("level-count").innerText = `Level ${level}`;
+
+            // Add new random color
+            const randomColor = colors[Math.floor(Math.random() * 4)];
+            gamePattern.push(randomColor);
+
+            // Play sequence
+            let i = 0;
+            const interval = setInterval(() => {
+                flashButton(gamePattern[i]);
+                i++;
+                if (i >= gamePattern.length) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        isWaitingForInput = true;
+                        statusArea.innerText = "Your turn! Repeat the pattern!";
+                    }, 500);
+                }
+            }, 800);
+        }
+
+        function flashButton(colorId) {
+            const btn = document.getElementById(colorId);
+            btn.classList.add("active");
+            // You could add a sound effect here
+            setTimeout(() => {
+                btn.classList.remove("active");
+            }, 400);
+        }
+
+        function playerClick(colorId) {
+            if (!isWaitingForInput) return;
+
+            flashButton(colorId);
+            userPattern.push(colorId);
+
+            // Check correctness
+            const currentMove = userPattern.length - 1;
+
+            if (userPattern[currentMove] !== gamePattern[currentMove]) {
+                gameOver();
+                return;
+            }
+
+            // Check if round finished
+            if (userPattern.length === gamePattern.length) {
+                isWaitingForInput = false;
+                if (level >= winLimit) {
+                    winGame();
+                } else {
+                    level++;
+                    statusArea.innerText = "Correct! Next level...";
+                    setTimeout(nextRound, 1200);
+                }
+            }
+        }
+
+        function gameOver() {
+            document.getElementById("game-wrapper").classList.add("shake");
+            statusArea.innerText = "WRONG!";
+            
+            setTimeout(() => {
+                document.getElementById("game-wrapper").classList.remove("shake");
+                simonGrid.style.display = "none";
+                actionArea.style.display = "block";
+                
+                storyText.innerHTML = `
+                    <span style="color: var(--danger-red)"><b>The Scissors Snapped!</b></span><br><br>
+                    The Gardener moved too fast for the eye to see. The crew had to retreat into the woods to heal their wounds.<br><br>
+                    <span class="highlight">Ussop:</span> "I KNEW WE WERE GONNA DIE!"
+                `;
+                
+                const btn = document.getElementById("next-btn");
+                btn.innerText = "Try Again";
+                btn.onclick = () => {
+                    step = 5; 
+                    nextStory();
+                };
+            }, 500);
+        }
+
+        function winGame() {
+            simonGrid.style.display = "none";
+            actionArea.style.display = "block";
+            statusArea.innerText = "Challenge Complete!";
+            
+            localStorage.setItem("Poneglyph5", "1");
+
+            storyText.innerHTML = `
+                <span class="highlight">Gardener:</span> "...Interesting. You survived."<br><br>
+                He tosses a strange stone fragment onto the ship's deck.<br><br>
+                <span class="highlight">Gardener:</span> "A clue to the <span class="highlight">5th Poneglyph</span>. Do not waste it."<br><br>
+                The path to the shortest route is now open! Go to the Islands First Island
+            `;
+            
+            const btn = document.getElementById("next-btn");
+            btn.innerText = "Sail Forward →";
+            btn.onclick = () => {
+                alert("Chapter Complete! Poneglyph #5 is 52.");
+            };
+        }
+
+        // Initialize
+        nextStory();
+    </script>
+</body>
+</html>

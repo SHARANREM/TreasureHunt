@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- saved from url=(0072)https://he-is-talha.github.io/html-css-javascript-games/02-Archery-Game/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Archery Game</title>
+    
+    <meta name="viewport" content="width=device-width">
+    <link rel="stylesheet" href="./Archery Game_files/style.css">
+
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- Also uploaded the demo of this code in a gif : https://c.tenor.com/x8v1oNUOmg4AAAAd/tenor.gif-->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- More html-css-js Games Calculators Games Cards Elements Projects on https://www.github.com/he-is-talha --> 
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg">
+
+  </head>
+  <body>
+    <svg id="game" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" overflow="visible">
+      <lineargradient id="ArcGradient">
+          <stop offset="0" stop-color="#fff" stop-opacity=".2"></stop>
+          <stop offset="50%" stop-color="#fff" stop-opacity="0"></stop>
+      </lineargradient>
+        <path id="arc" fill="none" stroke="url(#ArcGradient)" stroke-width="4" d="M100,250c448.61416084200675,-35.28929996503359,897.2283216840136,14.710700034966408,1345.8424825260204,50" pointer-events="none" style="visibility: inherit; opacity: 0;"></path>
+        <defs>
+            <g id="arrow">
+                <line x2="60" fill="none" stroke="#888" stroke-width="2"></line>
+                <polygon fill="#888" points="64 0 58 2 56 0 58 -2"></polygon>
+                <polygon fill="#88ce02" points="2 -3 -4 -3 -1 0 -4 3 2 3 5 0"></polygon>
+            </g>
+        </defs>
+        <g id="target">
+            <path fill="#FFF" d="M924.2,274.2c-21.5,21.5-45.9,19.9-52,3.2c-4.4-12.1,2.4-29.2,14.2-41c11.8-11.8,29-18.6,41-14.2 C944.1,228.3,945.7,252.8,924.2,274.2z"></path>
+            <path fill="#F4531C" d="M915.8,265.8c-14.1,14.1-30.8,14.6-36,4.1c-4.1-8.3,0.5-21.3,9.7-30.5s22.2-13.8,30.5-9.7 C930.4,235,929.9,251.7,915.8,265.8z"></path>
+            <path fill="#FFF" d="M908.9,258.9c-8,8-17.9,9.2-21.6,3.5c-3.2-4.9-0.5-13.4,5.6-19.5c6.1-6.1,14.6-8.8,19.5-5.6 C918.1,241,916.9,250.9,908.9,258.9z"></path>
+            <path fill="#F4531C" d="M903.2,253.2c-2.9,2.9-6.7,3.6-8.3,1.7c-1.5-1.8-0.6-5.4,2-8c2.6-2.6,6.2-3.6,8-2 C906.8,246.5,906.1,250.2,903.2,253.2z"></path>
+        </g>
+        <g id="bow" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke" pointer-events="none" data-svg-origin="100 250" transform="matrix(0.99692,-0.07842,0.07842,0.99692,-19.297202389909046,8.611977302225966)" style="transform-origin: 0px 0px 0px;">
+          <polyline fill="none" stroke="#ddd" stroke-linecap="round" points="88,200 88,250 88,300"></polyline>
+          <path fill="none" stroke="#88ce02" stroke-width="3" stroke-linecap="round" d="M88,300 c0-10.1,12-25.1,12-50s-12-39.9-12-50"></path>
+        </g>
+      <g class="arrow-angle" data-svg-origin="99.99990028064097 250.001165744228" transform="matrix(0.99692,-0.07842,0.07842,0.99692,-19.2961362693816,8.610661190958337)" style="transform-origin: 0px 0px 0px;"><use x="100" y="250" xlink:href="#arrow" data-svg-origin="96 247" transform="matrix(1,0,0,1,-50,0)" style="opacity: 0;"></use></g>
+      <clippath id="mask">
+        <polygon opacity=".5" points="0,0 1500,0 1500,200 970,290 950,240 925,220 875,280 890,295 920,310 0,350" pointer-events="none"></polygon>
+      </clippath>
+      <g class="arrows" clip-path="url(#mask)" pointer-events="none">
+      <use href="#arrow" data-svg-origin="-4 -3" transform="matrix(0.70585,0.70835,-0.70835,0.70585,285.36476602101203,301.95098594441055)"></use><use href="#arrow" data-svg-origin="-4 -3" transform="matrix(0.73621,0.67674,-0.67674,0.73621,293.6941570217385,301.9156374578656)"></use><use href="#arrow" data-svg-origin="-4 -3" transform="matrix(0.99721,0.07464,-0.07464,0.99721,857.2855878135463,232.15813101418408)"></use><use href="#arrow" data-svg-origin="-4 -3" transform="matrix(0.99786,0.06532,-0.06532,0.99786,864.9576174908648,254.39334375351777)"></use></g>
+      <g class="miss" fill="#aaa" opacity="0" transform="translate(0, 100)" style="visibility: inherit; opacity: 1;">
+        <path d="M358 194L363 118 386 120 400 153 416 121 440 119 446 203 419 212 416 163 401 180 380 160 381 204" data-svg-origin="402 165" transform="matrix(0,0,0,0,402,165)" style="transform-origin: 0px 0px 0px;"></path>
+        <path d="M450 120L458 200 475 192 474 121" data-svg-origin="462.5 160" transform="matrix(0,0,0,0,462.5,160)" style="transform-origin: 0px 0px 0px;"></path>
+        <path d="M537 118L487 118 485 160 515 162 509 177 482 171 482 193 529 199 538 148 501 146 508 133 537 137" data-svg-origin="510 158.5" transform="matrix(0,0,0,0,510,158.5)" style="transform-origin: 0px 0px 0px;"></path>
+        <path d="M540 202L543 178 570 186 569 168 544 167 546 122 590 116 586 142 561 140 560 152 586 153 586 205" data-svg-origin="565 160.5" transform="matrix(0,0,0,0,565,160.5)" style="transform-origin: 0px 0px 0px;"></path>
+        <path d="M595,215l5-23l31,0l-5,29L595,215z M627,176l13-70l-41-0l-0,70L627,176z" data-svg-origin="617.5 163.5" transform="matrix(0,0,0,0,617.5,163.5)" style="transform-origin: 0px 0px 0px;"></path>
+      </g>
+      <g class="bullseye" fill="#F4531C" opacity="0">
+        <path d="M322,159l15-21l-27-13l-32,13l15,71l41-14l7-32L322,159z M292,142h20l3,8l-16,8 L292,142z M321,182l-18,9l-4-18l23-2V182z"></path>
+        <path d="M340 131L359 125 362 169 381 167 386 123 405 129 392 183 351 186z"></path>
+        <path d="M413 119L402 188 450 196 454 175 422 175 438 120z"></path>
+        <path d="M432 167L454 169 466 154 451 151 478 115 453 113z"></path>
+        <path d="M524 109L492 112 466 148 487 155 491 172 464 167 463 184 502 191 513 143 487 141 496 125 517 126z"></path>
+        <path d="M537 114L512 189 558 199 566 174 533 175 539 162 553 164 558 150 543 145 547 134 566 148 575 124z"></path>
+        <path d="M577 118L587 158 570 198 587 204 626 118 606 118 598 141 590 112z"></path>
+        <path d="M635 122L599 198 643 207 649 188 624 188 630 170 639 178 645 162 637 158 649 143 662 151 670 134z"></path>
+        <path d="M649,220l4-21l28,4l-6,25L649,220z M681,191l40-79l-35-8L659,184L681,191z"></path>
+      </g>
+      <g class="hit" fill="#ffcc00" opacity="0" transform="translate(180, -80) rotate(12) " style="visibility: inherit; opacity: 1;">
+        <path d="M383 114L385 195 407 191 406 160 422 155 418 191 436 189 444 112 423 119 422 141 407 146 400 113" data-svg-origin="413.5 153.5" transform="matrix(0,0,0,0,413.5,153.5)" style="transform-origin: 0px 0px 0px;"></path>
+        <path d="M449 185L453 113 477 112 464 186" data-svg-origin="463 149" transform="matrix(0,0,0,0,463,149)" style="transform-origin: 0px 0px 0px;"></path>
+        <path d="M486 113L484 130 506 130 481 188 506 187 520 131 540 135 545 119" data-svg-origin="513 150.5" transform="matrix(0,0,0,0,513,150.5)" style="transform-origin: 0px 0px 0px;"></path>
+        <path d="M526,195l5-20l22,5l-9,16L526,195z M558,164l32-44l-35-9l-19,51L558,164z" data-svg-origin="558 153.5" transform="matrix(0,0,0,0,558,153.5)" style="transform-origin: 0px 0px 0px;"></path>
+      </g>
+    <!-- 	<line x1= "875", y1= "280", x2= "925", y2= "220" stroke="red"/>
+
+    <circle class="point" r="7" fill="purple" opacity=".4"/> -->
+    </svg>
+
+    <span>Draw back an arrow and launch it!</span>
+    <script src="./Archery Game_files/TweenMax.min.js.download"></script>
+<script src="./Archery Game_files/MorphSVGPlugin.min.js.download"></script>
+    <script src="./Archery Game_files/script.js.download"></script>
+  
+</body></html>
