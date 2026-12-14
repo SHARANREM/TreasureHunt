@@ -1,0 +1,12 @@
+Check,Actual,Expected,Passed
+Selected sample has exactly 150 rows,150,150,True
+Selected sample Player_IDs are unique,150,150,True
+Selected IDs exist in Player_Master,150,150,True
+Career batting runs reconcile to source,381529,381529,True
+Career batter balls reconcile (wide excluded),285856,285856,True
+Legal bowling balls reconcile,284630,284630,True
+Bowler wickets reconcile with credited dismissal types,13482,13482,True
+No duplicate delivery rows,0,0,True
+Season batting runs reconcile to career,381529,381529,True
+Career bowling legal balls reconcile to seasons,284630,284630,True
+Season roster match count reconciles to delivery match count,1243,1243,True

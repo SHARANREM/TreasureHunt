@@ -1,0 +1,3 @@
+Source,Path,Format,Matches,Deliveries,Seasons,Players in delivery data,License,URL,Extraction_Date
+Cricsheet IPL CSV2 archive,D:\IPL AUC\IPL_Player_Intelligence\Raw_Data\cricsheet_ipl_male_csv2.zip,ZIP containing delivery CSV and match info CSVs,1243,295732,19,820,Open Data Commons Attribution License (ODC-By),https://cricsheet.org/downloads/ipl_male_csv2.zip,2026-12-14
+Cricsheet People and Names registers,D:\IPL AUC\IPL_Player_Intelligence\Raw_Data\cricsheet_people.csv,CSV,,,,,ODC-By,https://cricsheet.org/register/,2026-12-14

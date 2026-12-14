@@ -1,0 +1,6 @@
+Source,Action,Outcome,Status,Date
+https://iplscheduleupdates.com/players/,Inspect public HTML and inline selector code,809-player index advertised; four JSON shard URLs found in inline JS; direct public shard request returned HTTP 403.,Inspected; no shard bypass attempted,2026-12-14
+https://iplscheduleupdates.com/players/a-ashish-reddy/,Inspect one public profile page/schema,"Career batting/fielding table, bowling table, season batting table, opponent/venue and match-by-match tables visible.",Schema inspection only,2026-12-14
+https://iplscheduleupdates.com/terms-of-services/ and /robots.txt,Review site rules,"Terms state site content may not be copied, distributed, modified or made derivative without express written permission. Bulk profile extraction therefore not performed.",Blocked by source terms,2026-12-14
+https://cricsheet.org/downloads/ipl_male_csv2.zip,Download CSV2 archive,295732 delivery rows across 1243 IPL matches; original archive and license saved.,Success,2026-12-14
+https://cricsheet.org/register/,Download People and Names registers,19060 people rows and 7559 variant-name rows available for exact identity matching.,Success,2026-12-14
